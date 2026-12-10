@@ -304,6 +304,11 @@ summary{cursor:pointer;font-weight:600;padding:14px 0;min-height:44px}
 .crow .nm{flex:1 1 120px;font-size:15px;color:var(--ink)}
 .crow input[type=color]{width:52px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:4px;cursor:pointer}
 .crow .ib.rm:disabled,.ib.rm:disabled{opacity:.4;cursor:default}
+.snd{grid-column:1/-1;display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.snd h3{margin:4px 0 0;font-size:14px;font-weight:700}
+.srow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.srow span{flex:1 1 130px;font-size:14px;color:var(--ink)}
+.srow select{flex:1 1 150px;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:44px}
+.srow .ib{min-width:52px;justify-content:center}
 .ierr{color:#c0392b;font-size:13px;min-height:1em;margin:0}
 .clr{border:0;background:none;color:var(--mute);font-size:13px;cursor:pointer;padding:8px 0 14px;min-height:44px}
 </style>
@@ -347,6 +352,14 @@ body.minimode .dial{width:min(240px,60vh,80vw)}
 @media (max-width:600px),(hover:none),(pointer:coarse){.minib{display:none!important}}
 @media (min-width:601px){body.palopen{padding-right:352px;transition:padding .3s}body.palopen .pal{top:16px;right:16px;transform:none!important}body.palopen .pal header{cursor:default}body.palopen .pal header span{display:none}}
 .palbtn{display:none}body.inapp .palbtn{display:block}
+.palbtn .hb{display:none}
+@media (max-width:600px),(hover:none){
+  body.inapp .palbtn{display:grid!important;place-items:center;top:12px;right:12px;left:auto!important;bottom:auto!important;width:44px;height:44px;min-height:44px;padding:0!important;border-radius:50%;
+    background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.18));color:var(--mute);border:1px solid rgba(255,255,255,.55);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 6px 16px -8px rgba(0,0,0,.35);z-index:26}
+  .palbtn .pbl{display:none}.palbtn .hb{display:block}
+  .palbtn .hb path{transition:transform .3s,opacity .2s;transform-origin:12px 12px}
+  .palbtn.x .l1{transform:translateY(5px) rotate(45deg)}.palbtn.x .l2{opacity:0}.palbtn.x .l3{transform:translateY(-5px) rotate(-45deg)}
+}
 @media (max-width:600px) and (hover:hover){.palbtn{padding:8px 13px;min-height:36px;font-size:12px;left:10px;bottom:10px}}
 .pal header{position:sticky;top:0;background:var(--card);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0 10px;cursor:grab;touch-action:none;z-index:1}
 .pal header b{font-size:15px}.pal header span{font-size:12px;color:var(--mute);flex:1}
@@ -360,7 +373,7 @@ body.minimode .dial{width:min(240px,60vh,80vw)}
   .palbtn{left:10px;bottom:10px}
 }
 </style>
-<button class="palbtn" id="palbtn" type="button">Customize</button>
+<button class="palbtn" id="palbtn" type="button" aria-label="Customize"><span class="pbl" id="pbl">Customize</span><svg class="hb" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg></button>
 <aside class="pal" id="pal" aria-label="Color palette">
   <header id="palh"><b>Customize</b><span></span><button class="x" id="palx" aria-label="Close palette">×</button></header>
   <div class="body">
@@ -393,7 +406,16 @@ body.minimode .dial{width:min(240px,60vh,80vw)}
       <label>Long break (min)<input type="number" id="s_long" min="1" max="90"></label>
       <label>Sets before long break<input type="number" id="s_every" min="2" max="12"></label>
       <label class="chk"><input type="checkbox" id="s_auto"> Continuous mode — start the next session automatically</label>
-      <label class="chk"><input type="checkbox" id="s_sound"> Chime when a session ends</label>
+      <label class="chk"><input type="checkbox" id="s_sound"> Sound effects on</label>
+      <div class="snd">
+        <h3>Sound</h3>
+        <div class="srow"><span>When focus ends</span><select id="s_sf" aria-label="Sound when focus ends"></select><button class="ib" type="button" data-try="sf">▶</button></div>
+        <div class="srow"><span>When break ends</span><select id="s_sb" aria-label="Sound when break ends"></select><button class="ib" type="button" data-try="sb">▶</button></div>
+        <label class="dimr">Volume<input type="range" id="s_vol" min="0" max="100" step="5"></label>
+        <h3>Focus background sound</h3>
+        <div class="srow"><span>Plays while focusing</span><select id="s_amb" aria-label="Background sound"></select><button class="ib" type="button" id="ambTry">▶ 5s</button></div>
+        <label class="dimr">Background volume<input type="range" id="s_av" min="0" max="100" step="5"></label>
+      </div>
       <label class="chk"><input type="checkbox" id="s_buddy"> Cursor buddy — follows your mouse</label>
       <div class="imgs">
         <h3>Images</h3>
@@ -453,6 +475,7 @@ function draw(){
   $('cvsub').textContent=`${cfg.focus} Focus · ${cfg.short} Break · ${cfg.every} Sets`;
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===mode));
   if(typeof pipDraw==='function')pipDraw();
+  if(typeof ambSync==='function'&&ac)ambSync();
 }
 function renderLog(){
   const f=log.items.filter(x=>x.m==='focus');
@@ -483,13 +506,68 @@ function next(){
 }
 let ac;
 const unlock=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}};
-function chime(){
-  if(!cfg.sound)return;
-  try{unlock();
-    [0,.25,.5].forEach((t,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=[784,988,1175][i];
-      g.gain.setValueAtTime(0,ac.currentTime+t);g.gain.linearRampToValueAtTime(.25,ac.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t+.6);
-      o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.65)})}catch(e){}
+// ===== sound engine (all synthesized, works offline) =====
+let _bus=null,_master=null;
+function bus(){if(_bus)return _bus;const c=ac.createDynamicsCompressor();c.threshold.value=-14;c.ratio.value=3;
+  _master=ac.createGain();_master.gain.value=(cfg.vol??80)/100;c.connect(_master).connect(ac.destination);_bus=c;return c}
+function tone(t0,f,type,peak,att,dec,dest,det){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;if(det)o.detune.value=det;
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(peak,t0+att);g.gain.exponentialRampToValueAtTime(.0006,t0+att+dec);o.connect(g).connect(dest||bus());o.start(t0);o.stop(t0+att+dec+.05);return o}
+function strike(t0,f,v,dur){const P=[[.5,.5,1.25],[1,1,1],[1.19,.55,.8],[1.56,.35,.6],[2,.45,.55],[2.66,.22,.4],[3.01,.18,.35],[4.07,.1,.25]];
+  const out=ac.createGain();out.gain.value=v;out.connect(bus());P.forEach(([r,a,d])=>tone(t0,f*r,'sine',a,.004,dur*d,out,(Math.random()-.5)*6))}
+const N={C5:523.25,D5:587.33,E5:659.25,G5:783.99,A5:880,B5:987.77,C6:1046.5,D6:1174.66,E6:1318.51,G6:1567.98,G4:392,C4:261.63,E4:329.63};
+const SOUNDS={
+ bell:{label:'Bell (long)',play(t,up){const q=up?[[0,N.E5],[.75,N.G5],[1.5,N.B5],[2.4,N.E6],[2.9,N.E6]]:[[0,N.E6],[.9,N.B5],[1.8,N.G5],[3,N.E5]];
+   q.forEach(([d,f],k)=>strike(t+d,f,k===q.length-1?.32:.24,k===q.length-1?4.6:3.2))}},
+ chime:{label:'Chime',play(t,up){const n=up?[N.C6,N.E6,N.G6]:[N.G6,N.E6,N.C6];[0,1.6].forEach(r=>n.forEach((f,k)=>{tone(t+r+k*.28,f,'sine',.26,.01,1.8);tone(t+r+k*.28,f*2,'sine',.05,.01,.9)}))}},
+ ding:{label:'Soft ding',play(t,up){const n=up?[N.E5,N.A5]:[N.A5,N.E5];n.forEach((f,k)=>{tone(t+k*1.1,f,'triangle',.3,.015,3.4);tone(t+k*1.1,f*2.01,'sine',.06,.015,1.6)})}},
+ marimba:{label:'Marimba',play(t,up){const m=up?[N.C5,N.E5,N.G5,N.C6,N.G5,N.C6,N.E6]:[N.E6,N.C6,N.G5,N.E5,N.G5,N.E5,N.C5];
+   m.forEach((f,k)=>{const d=k*.19+(k>3?.12:0);tone(t+d,f,'sine',.34,.004,.75);tone(t+d,f*4,'sine',.08,.002,.12);tone(t+d,f*10,'sine',.02,.001,.03)});
+   const L=m[m.length-1];[0,.5].forEach(x=>{tone(t+1.6+x,L,'sine',.3,.004,1.3);tone(t+1.6+x,L*4,'sine',.06,.002,.12)})}},
+ kitchen:{label:'Kitchen timer ring',play(t){for(const st of [0,1.7]){for(let k=0;k<22;k++){const x=t+st+k*.055;tone(x,2349,'square',.05,.002,.09);tone(x,3520,'sine',.05,.002,.07);tone(x,1760*1.51,'sine',.03,.002,.12)}}}},
+ birds:{label:'Birdsong',play(t){const chirp=(x,f0,f1,d,v)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(f0,x);o.frequency.exponentialRampToValueAtTime(f1,x+d);
+   g.gain.setValueAtTime(0,x);g.gain.linearRampToValueAtTime(v,x+.01);g.gain.exponentialRampToValueAtTime(.0005,x+d);o.connect(g).connect(bus());o.start(x);o.stop(x+d+.02)};
+   const pat=[[0,3200,4200,.09],[.12,3400,4600,.09],[.24,3000,4400,.1],[.6,4800,2600,.22],[1.2,3600,5200,.08],[1.3,3800,5400,.08],[1.4,4000,5600,.08],[1.5,3900,5200,.08],[2.1,5200,3000,.25],[2.7,3300,4500,.1],[2.84,3500,4800,.1],[3.3,4600,2800,.3]];
+   pat.forEach(([d,a,b,du])=>chirp(t+d,a,b,du,.16))}},
+ none:{label:'None',play(){}}
+};
+function playSound(name,up){try{unlock();bus();(SOUNDS[name]||SOUNDS.bell).play(ac.currentTime+.05,up)}catch(e){}}
+function chime(kind){
+  if(!cfg.sound)return;kind=kind||mode;
+  // focus ended -> "time to rest" sound; a break ended -> "back to focus" sound
+  if(kind==='focus')playSound(cfg.sFocus||'bell',false);else playSound(cfg.sBreak||'bell',true);
 }
+// ----- focus background sound -----
+const AMB={off:'Off',cafe:'Café',rain:'Rain',white:'White noise',brown:'Brown noise (deep)'};
+let amb=null,ambTimer=null,ambPreviewUntil=0;
+function noiseBuf(kind){const len=ac.sampleRate*4,b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);let l=0,b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+  for(let i=0;i<len;i++){const w=Math.random()*2-1;
+    if(kind==='brown'){l=(l+.02*w)/1.02;d[i]=l*3.5}
+    else if(kind==='pink'){b0=.99886*b0+w*.0555179;b1=.99332*b1+w*.0750759;b2=.969*b2+w*.153852;b3=.8665*b3+w*.3104856;b4=.55*b4+w*.5329522;b5=-.7616*b5-w*.016898;d[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.11;b6=w*.115926}
+    else d[i]=w*.5}
+  return b}
+function loopSrc(kind,dest){const s=ac.createBufferSource();s.buffer=noiseBuf(kind);s.loop=true;s.connect(dest);s.start();return s}
+function ambStart(name){
+  ambStop(true);if(!name||name==='off')return;unlock();
+  const out=ac.createGain();out.gain.value=0;out.connect(ac.destination);
+  const lvl=()=>((cfg.av??40)/100)*.9;out.gain.linearRampToValueAtTime(lvl(),ac.currentTime+1.5);
+  const nodes=[],timers=[];const f=(type,freq,q)=>{const x=ac.createBiquadFilter();x.type=type;x.frequency.value=freq;if(q)x.Q.value=q;return x};
+  if(name==='white'){const lp=f('lowpass',8000);lp.connect(out);nodes.push(loopSrc('white',lp))}
+  if(name==='brown'){const lp=f('lowpass',700);lp.connect(out);nodes.push(loopSrc('brown',lp))}
+  if(name==='rain'){const hp=f('highpass',500),lp=f('lowpass',6500),g=ac.createGain();g.gain.value=.9;hp.connect(lp).connect(g).connect(out);nodes.push(loopSrc('pink',hp));
+    const drops=()=>{const now=ac.currentTime;for(let k=0;k<6;k++){const x=now+Math.random()*.25,b=ac.createBufferSource(),bp=f('bandpass',1500+Math.random()*4500,8),gg=ac.createGain();
+      b.buffer=noiseBuf.cache||(noiseBuf.cache=noiseBuf('white'));gg.gain.setValueAtTime(0,x);gg.gain.linearRampToValueAtTime(.35*Math.random(),x+.002);gg.gain.exponentialRampToValueAtTime(.0005,x+.03+Math.random()*.04);
+      b.connect(bp).connect(gg).connect(out);b.start(x,Math.random()*3,.1)}};timers.push(setInterval(drops,250))}
+  if(name==='cafe'){const lp=f('lowpass',500),g1=ac.createGain();g1.gain.value=.8;lp.connect(g1).connect(out);nodes.push(loopSrc('brown',lp));
+    const bp=f('bandpass',650,.8),g2=ac.createGain();g2.gain.value=.5;bp.connect(g2).connect(out);nodes.push(loopSrc('pink',bp));
+    const lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=.23;lg.gain.value=.25;lfo.connect(lg).connect(g2.gain);lfo.start();nodes.push(lfo);
+    const clink=()=>{if(Math.random()<.55){const x=ac.currentTime+Math.random()*1.5,fq=2400+Math.random()*2200;tone(x,fq,'sine',.05,.002,.35,out);tone(x,fq*2.7,'sine',.015,.002,.15,out)}};timers.push(setInterval(clink,2200))}
+  amb={name,out,nodes,timers,lvl};
+}
+function ambStop(now){if(!amb)return;const a=amb;amb=null;a.timers.forEach(clearInterval);const t=ac.currentTime;
+  try{a.out.gain.cancelScheduledValues(t);a.out.gain.setValueAtTime(a.out.gain.value,t);a.out.gain.linearRampToValueAtTime(0,t+(now?.05:1.2))}catch(e){}
+  setTimeout(()=>{a.nodes.forEach(n=>{try{n.stop()}catch(e){}});try{a.out.disconnect()}catch(e){}},now?100:1400)}
+function ambSync(){const want=(cfg.amb&&cfg.amb!=='off'&&((tick&&mode==='focus')||Date.now()<ambPreviewUntil))?cfg.amb:null;
+  if(want&&(!amb||amb.name!==want))ambStart(want);else if(!want&&amb)ambStop(false)}
 function openTimer(){coverOn=false;document.body.classList.add('inapp');cover.classList.add('off');unlock();setTimeout(()=>$('go').focus({preventScroll:true}),600)}
 cover.onclick=openTimer;
 $('back').onclick=()=>{coverOn=true;document.body.classList.remove('inapp');palOpen(false);cover.classList.remove('off');cover.focus()};
@@ -581,7 +659,7 @@ $('t_cover').oninput=e=>{cfg.ctitle=e.target.value.trim();store.set('pomo.cfg.v2
 applyTitles();
 // floating palette
 const pal=$('pal');
-function palOpen(o){pal.classList.toggle('open',o);document.body.classList.toggle('palopen',o);$('palbtn').textContent=o?'Close':'Customize';if(o)window.scrollTo({top:0,behavior:'smooth'})}
+function palOpen(o){pal.classList.toggle('open',o);document.body.classList.toggle('palopen',o);$('pbl').textContent=o?'Close':'Customize';$('palbtn').classList.toggle('x',o);$('palbtn').setAttribute('aria-label',o?'Close':'Customize');if(o)window.scrollTo({top:0,behavior:'smooth'})}
 $('palbtn').onclick=()=>palOpen(!pal.classList.contains('open'));$('palx').onclick=()=>palOpen(false);$('openPal').onclick=()=>palOpen(true);
 {let sx,sy,ox=0,oy=0,drag=false;
  $('palh').addEventListener('pointerdown',e=>{if(e.target.closest('button')||innerWidth<=600)return;drag=true;sx=e.clientX-ox;sy=e.clientY-oy;$('palh').setPointerCapture(e.pointerId)});
@@ -638,7 +716,7 @@ function claps(){
     for(let i=0;i<8;i++){const t=ac.currentTime+i*.14+Math.random()*.03,len=.08,buf=ac.createBuffer(1,ac.sampleRate*len,ac.sampleRate),d=buf.getChannelData(0);
       for(let j=0;j<d.length;j++)d[j]=(Math.random()*2-1)*Math.pow(1-j/d.length,4);
       const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=buf;f.type='bandpass';f.frequency.value=1500+Math.random()*600;f.Q.value=.8;g.gain.value=.9;
-      s.connect(f).connect(g).connect(ac.destination);s.start(t)}}catch(e){}
+      s.connect(f).connect(g).connect(bus());s.start(t)}}catch(e){}
 }
 function popEmoji(ch,x,y){const e=document.createElement('span');e.className='pop';e.textContent=ch;e.style.left=x+'px';e.style.top=y+'px';document.body.appendChild(e);setTimeout(()=>e.remove(),1500)}
 function celebrate3(){
@@ -657,7 +735,20 @@ function celebrateBig(){
 }
 function closeBig(){$('big').classList.remove('show');bd.classList.remove('clap')}
 $('big').onclick=closeBig;
-$('tc3').onclick=celebrate3;$('tcf').onclick=celebrateBig;
+$('tc3').onclick=celebrate3;
+{const fill=(id,obj,val)=>{const el=$(id);el.innerHTML=Object.entries(obj).map(([k,v])=>`<option value="${k}">${typeof v==='string'?v:v.label}</option>`).join('');el.value=val};
+ cfg.sFocus=cfg.sFocus||'bell';cfg.sBreak=cfg.sBreak||'bell';cfg.vol=cfg.vol??80;cfg.amb=cfg.amb||'off';cfg.av=cfg.av??40;
+ fill('s_sf',SOUNDS,cfg.sFocus);fill('s_sb',SOUNDS,cfg.sBreak);fill('s_amb',AMB,cfg.amb);$('s_vol').value=cfg.vol;$('s_av').value=cfg.av;
+ const save=()=>store.set('pomo.cfg.v2',cfg);
+ $('s_sf').onchange=e=>{cfg.sFocus=e.target.value;save();playSound(cfg.sFocus,false)};
+ $('s_sb').onchange=e=>{cfg.sBreak=e.target.value;save();playSound(cfg.sBreak,true)};
+ document.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>b.dataset.try==='sf'?playSound(cfg.sFocus,false):playSound(cfg.sBreak,true));
+ $('s_vol').oninput=e=>{cfg.vol=+e.target.value;save();unlock();bus();_master.gain.value=cfg.vol/100};
+ $('s_vol').onchange=()=>playSound('ding',false);
+ $('s_amb').onchange=e=>{cfg.amb=e.target.value;save();unlock();ambPreviewUntil=tick?0:Date.now()+5000;ambSync();setTimeout(()=>{if(ac)ambSync()},5100)};
+ $('ambTry').onclick=()=>{unlock();ambPreviewUntil=Date.now()+5000;ambSync();setTimeout(()=>{if(ac)ambSync()},5100)};
+ $('s_av').oninput=e=>{cfg.av=+e.target.value;save();if(amb){const t=ac.currentTime;amb.out.gain.cancelScheduledValues(t);amb.out.gain.setTargetAtTime(amb.lvl(),t,.1)}};
+}$('tcf').onclick=celebrateBig;
 document.addEventListener('visibilitychange',()=>{if(tick){left=(endAt-Date.now())/1000;if(left<=0){left=0;done()}draw()}});
 draw();renderLog();
 // installed app: open at a comfortable default size
