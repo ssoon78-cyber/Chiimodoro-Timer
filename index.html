@@ -23,8 +23,8 @@
    LAYOUT: cover fills the screen; then one centred column — mode tabs, dial, controls, log, settings */
 :root{color-scheme:light dark;--bg:light-dark(#fbf7f3,#141110);--ink:light-dark(#1d1715,#f3ece6);--mute:light-dark(#7a6e68,#a89c95);--line:light-dark(#eadfd6,#2c2522);--card:light-dark(#fff,#1d1917);--acc:#e2412b;--accs:light-dark(#fde3dc,#3a1a14);--f:Montserrat,Pretendard,system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-body[data-m=short]{--acc:#2f9a5c;--accs:light-dark(#dcf3e5,#132a1d)}
-body[data-m=long]{--acc:#1f7a8c;--accs:light-dark(#d8eef2,#10262b)}
+body[data-m=short]{--acc:#3aa66a;--accs:light-dark(#dcf3e5,#132a1d)}
+body[data-m=long]{--acc:#4a86e0;--accs:light-dark(#dde8fa,#121e33)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f);overflow-x:clip;transition:background .4s}
 button,input{font:inherit;color:inherit}
@@ -378,6 +378,8 @@ body.minimode .dial{width:min(240px,60vh,80vw)}
 .pal header .x{display:none}
 .pal .x{border:0;background:none;font-size:22px;line-height:1;cursor:pointer;width:40px;height:40px;color:var(--ink)}
 .pal .body{display:grid;gap:10px}
+.bsw{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}.bsw i{width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.08)}
+.btl{display:flex;align-items:center;gap:8px}.btl small{font-size:11px;color:var(--mute);white-space:nowrap}.btl input{flex:1;accent-color:var(--acc);height:28px}
 .tin{display:grid;gap:4px;font-size:13px;color:var(--mute)}.tin input{font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:100%}
 @media (max-width:999px){
   .pal{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-width:560px;margin:0 auto;max-height:46svh;transform:none!important}
@@ -392,8 +394,9 @@ body.minimode .dial{width:min(240px,60vh,80vw)}
 <label class="tin">Timer title<input id="t_title" maxlength="40" placeholder="Chiimodoro Timer"></label>
 <label class="tin">Cover title<input id="t_cover" maxlength="24" placeholder="Chiimodoro"></label>
 <div class="crow"><span class="nm">Timer numbers</span><input type="color" id="c_digit" aria-label="Timer numbers color"><button class="ib rm" data-cr="digit">Reset</button></div>
-<div class="crow"><span class="nm">Timer ring</span><input type="color" id="c_ring" aria-label="Timer ring color"><button class="ib rm" data-cr="ring">Reset</button></div>
-<div class="crow"><span class="nm">Buttons &amp; highlights</span><input type="color" id="c_acc" aria-label="Button color"><button class="ib rm" data-cr="acc">Reset</button></div>
+<div class="crow"><span class="nm">Timer ring <small style="display:block;font-size:11px;color:var(--mute)">Focus · breaks stay green/blue</small></span><input type="color" id="c_ring" aria-label="Timer ring color"><button class="ib rm" data-cr="ring">Reset</button></div>
+<div class="crow"><span class="nm">Buttons &amp; highlights <small style="display:block;font-size:11px;color:var(--mute)">Focus · breaks stay green/blue</small></span><input type="color" id="c_acc" aria-label="Button color"><button class="ib rm" data-cr="acc">Reset</button></div>
+<label class="dimr">Break colors <span class="bsw"><i id="bsw1"></i><i id="bsw2"></i></span><span class="btl"><small>darker</small><input type="range" id="s_btone" min="-60" max="60" step="5"><small>lighter</small></span></label>
 <div class="crow"><span class="nm">Button text</span><input type="color" id="c_btxt" aria-label="Button text color"><button class="ib rm" data-cr="btxt">Reset</button></div>
 <div class="crow"><span class="nm">Small round buttons</span><input type="color" id="c_sbtn" aria-label="Small button color"><button class="ib rm" data-cr="sbtn">Reset</button></div>
 <div class="crow"><span class="nm">All text</span><input type="color" id="c_text" aria-label="All text color"><button class="ib rm" data-cr="text">Reset</button></div>
@@ -484,7 +487,7 @@ function draw(){
   $('go').textContent=tick?'Pause':(left<total?'Resume':'Start');$('go').classList.toggle('running',!!tick);$('go').setAttribute('aria-pressed',!!tick);
   $('sub').textContent=SUB[mode];
   $('dots').innerHTML=Array.from({length:cfg.every},(_,i)=>'<i class="'+(i<count?'on':'')+'"></i>').join('');
-  document.body.dataset.m=mode;
+  if(document.body.dataset.m!==mode){document.body.dataset.m=mode;try{applyColors()}catch(e){}}
   $('loop').setAttribute('aria-checked',cfg.auto);$('swsub').textContent=cfg.auto?(innerWidth<600?'on':'on — runs nonstop'):(innerWidth<600?'off':'off — pauses each session');
   $('cyc').textContent=mode==='long'?'Long break':`Set ${Math.min(count+(mode==='focus'?1:0),cfg.every)} of ${cfg.every}`;
   $('cvsub').textContent=`${cfg.focus} Focus · ${cfg.short} Break · ${cfg.every} Sets`;
@@ -660,9 +663,14 @@ const CDEF={ring:'#e2412b',digit:'#1d1715',panel:'#ffffff',text:'#1d1715',acc:'#
 const CK=Object.keys(CDEF);
 function hexA(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`}
 function applyColors(){const st=document.body.style;
-  cfg.ring?(st.setProperty('--ring',cfg.ring),st.setProperty('--ringt',hexA(cfg.ring,.2))):(st.removeProperty('--ring'),st.removeProperty('--ringt'));
+  const F=mode==='focus';
+  const BRK={short:'#3aa66a',long:'#4a86e0'},tn=(cfg.btone||0)/100;
+  const tone=h=>{const n=parseInt(h.slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>Math.round(tn>=0?v+(255-v)*tn:v*(1+tn)));return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')};
+  if($('bsw1')){$('bsw1').style.background=tone(BRK.short);$('bsw2').style.background=tone(BRK.long)}
+  cfg.ring&&F?(st.setProperty('--ring',cfg.ring),st.setProperty('--ringt',hexA(cfg.ring,.2))):(st.removeProperty('--ring'),st.removeProperty('--ringt'));
   cfg.digit?st.setProperty('--digit',cfg.digit):st.removeProperty('--digit');
-  cfg.acc?(st.setProperty('--acc',cfg.acc),st.setProperty('--accs',hexA(cfg.acc,.18))):(st.removeProperty('--acc'),st.removeProperty('--accs'));
+  if(F){cfg.acc?(st.setProperty('--acc',cfg.acc),st.setProperty('--accs',hexA(cfg.acc,.18))):(st.removeProperty('--acc'),st.removeProperty('--accs'))}
+  else{const bc=tone(BRK[mode]);st.setProperty('--acc',bc);st.setProperty('--accs',hexA(bc,.18))}
   cfg.btxt?st.setProperty('--btxt',cfg.btxt):st.removeProperty('--btxt');
   cfg.mark?st.setProperty('--mark',cfg.mark):st.removeProperty('--mark');
   cfg.sbtn?st.setProperty('--sbtn',cfg.sbtn):st.removeProperty('--sbtn');
@@ -677,6 +685,8 @@ document.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>{cfg.pa=+b.datas
 CK.forEach(k=>{const f=e=>{cfg[k]=e.target.value;store.set('pomo.cfg.v2',cfg);applyColors()};$('c_'+k).addEventListener('input',f);$('c_'+k).addEventListener('change',f)});
 document.querySelectorAll('[data-cr]').forEach(b=>b.onclick=()=>{cfg[b.dataset.cr]=null;store.set('pomo.cfg.v2',cfg);applyColors()});
 $('s_pa').oninput=e=>{cfg.pa=+e.target.value;store.set('pomo.cfg.v2',cfg);applyColors()};
+cfg.btone=cfg.btone||0;$('s_btone').value=cfg.btone;
+$('s_btone').oninput=e=>{cfg.btone=+e.target.value;store.set('pomo.cfg.v2',cfg);applyColors()};
 applyColors();
 // editable titles
 function applyTitles(){$('ttl').textContent=cfg.title||'Chiimodoro Timer';$('cvtitle').textContent=cfg.ctitle||'Chiimodoro';draw()}
