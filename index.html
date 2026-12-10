@@ -92,8 +92,16 @@ h1 button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;pad
 .buddy svg{width:100%;height:100%;overflow:visible;transform-origin:50% 90%}
 .buddy .bob{animation:hop .42s ease-in-out infinite}
 @keyframes hop{50%{transform:translateY(-5px) scale(1.04,.96)}}
-.buddy .zz{opacity:0;transition:opacity .4s;font:700 13px var(--f);fill:var(--ink)}
-.buddy.idle .zz,.buddy[data-m=long] .zz{opacity:1}
+.nod{width:100%;height:100%;transform-origin:50% 95%}
+.buddy.idle .nod{animation:nod 1.8s ease-in-out infinite}
+@keyframes nod{0%,100%{transform:rotate(0)}35%{transform:rotate(14deg) translateY(2px)}45%{transform:rotate(10deg) translateY(2px)}60%{transform:rotate(0)}}
+.zzh{position:absolute;right:-14px;top:-16px;font:800 15px var(--f);color:var(--ink);opacity:0;transition:opacity .4s;text-shadow:0 0 4px var(--bg)}
+.zzh small{font-size:11px;margin-left:1px;position:relative;top:-8px}
+.buddy.idle .zzh,.buddy[data-m=long] .zzh{opacity:1;animation:zfloat 2s ease-in-out infinite}
+@keyframes zfloat{50%{translate:3px -4px}}
+.mood{position:absolute;left:-12px;top:-14px;font:800 16px var(--f);color:var(--acc);opacity:0;transition:opacity .3s;text-shadow:0 0 4px var(--bg)}
+.buddy.custom.solo[data-m=focus] .mood,.buddy.custom.solo[data-m=short] .mood{opacity:1}
+.buddy.idle .mood{opacity:0!important}
 .buddy .bimg{display:none;width:100%;height:100%;object-fit:contain;transform-origin:50% 90%;filter:drop-shadow(0 4px 4px rgba(0,0,0,.18))}
 .buddy.custom svg{display:none}.buddy.custom .bimg{display:block}
 .buddy.custom.big{width:84px;height:84px}
@@ -120,7 +128,7 @@ h1 button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;pad
 .buddy[data-m=focus] [data-f=focus],.buddy[data-m=short] [data-f=short],.buddy[data-m=long] [data-f=long]{display:inline}
 </style>
 <div class="buddy" id="buddy" data-m="focus" aria-hidden="true">
-  <svg viewBox="0 0 60 60"><g id="bbody">
+  <div class="nod"><svg viewBox="0 0 60 60"><g id="bbody">
     <ellipse cx="30" cy="55" rx="15" ry="3" fill="#000" opacity=".15"/>
     <ellipse cx="30" cy="35" rx="21" ry="19" fill="#e2412b"/>
     <ellipse cx="30" cy="38" rx="17" ry="14" fill="#ef5a40"/>
@@ -137,9 +145,9 @@ h1 button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;pad
     <g data-f="long" stroke="#2a1410" stroke-width="2" stroke-linecap="round" fill="none">
       <path d="M21 36 q2.5 2.5 5 0 M34 36 q2.5 2.5 5 0"/><circle cx="30" cy="43" r="1.6" fill="#2a1410" stroke="none"/></g>
     <g class="hands" fill="#ef5a40" stroke="#b52a18" stroke-width="1.2"><ellipse class="hl" cx="10" cy="40" rx="4.5" ry="5.5"/><ellipse class="hr" cx="50" cy="40" rx="4.5" ry="5.5"/></g>
-    <text class="zz" x="46" y="14">z</text><text class="zz" x="52" y="6" style="font-size:10px">z</text>
   </g></svg>
-  <img class="bimg" id="bimg" alt="">
+  <img class="bimg" id="bimg" alt=""></div>
+  <span class="zzh">z<small>z</small></span><span class="mood" id="mood"></span>
 </div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <button class="celeb" id="big" aria-live="polite" tabindex="-1"><span class="em">🥳</span><h3 id="bigt">All sets done!</h3><p id="bigp">Long break time</p><p style="font-size:13px">Tap to close</p></button>
@@ -215,8 +223,14 @@ summary{cursor:pointer;font-weight:600;padding:14px 0;min-height:44px}
           <label class="ib">Upload<input type="file" accept="image/*" data-k="cover"></label><button class="ib rm" data-rm="cover">Remove</button></div>
         <div class="irow"><span class="thumb" id="t_bg"></span><span class="nm">Timer background</span>
           <label class="ib">Upload<input type="file" accept="image/*" data-k="bg"></label><button class="ib rm" data-rm="bg">Remove</button></div>
-        <div class="irow"><span class="thumb" id="t_buddy" style="background-size:contain"></span><span class="nm">Cursor buddy</span>
+        <h3 style="margin-top:6px">Cursor buddy</h3>
+        <p class="hint" style="text-align:left;margin:0">Upload one image, or one per mode so the expression changes. Missing ones use the Focus image.</p>
+        <div class="irow"><span class="thumb" id="t_buddy" style="background-size:contain"></span><span class="nm">Focus face</span>
           <label class="ib">Upload<input type="file" accept="image/*" data-k="buddy"></label><button class="ib rm" data-rm="buddy">Remove</button></div>
+        <div class="irow"><span class="thumb" id="t_buddy_short" style="background-size:contain"></span><span class="nm">Short break face</span>
+          <label class="ib">Upload<input type="file" accept="image/*" data-k="buddy_short"></label><button class="ib rm" data-rm="buddy_short">Remove</button></div>
+        <div class="irow"><span class="thumb" id="t_buddy_long" style="background-size:contain"></span><span class="nm">Long break face</span>
+          <label class="ib">Upload<input type="file" accept="image/*" data-k="buddy_long"></label><button class="ib rm" data-rm="buddy_long">Remove</button></div>
         <label class="chk" style="font-size:14px!important"><input type="checkbox" id="s_big"> Larger buddy</label>
         <label class="dimr">Background dim<input type="range" id="s_dim" min="0" max="85" step="5"></label>
         <p class="ierr" id="ierr"></p>
@@ -312,15 +326,19 @@ document.addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT')return;
   if(e.code==='Space'){e.preventDefault();$('go').click()}else if(e.key==='r'||e.key==='R')$('reset').click();else if(e.key==='s'||e.key==='S')$('skip').click()});
 // images: downscaled, stored in localStorage
-const IMG={cover:'pomo.img.cover',bg:'pomo.img.bg',buddy:'pomo.img.buddy'};
+const IMG={cover:'pomo.img.cover',bg:'pomo.img.bg',buddy:'pomo.img.buddy',buddy_short:'pomo.img.buddy_short',buddy_long:'pomo.img.buddy_long'};
+const BIMG={focus:'',short:'',long:''};let bShown='';
+function buddySrc(){const u=BIMG[mode]||BIMG.focus||BIMG.short||BIMG.long;if(u!==bShown){bShown=u;if(u)$('bimg').src=u;else $('bimg').removeAttribute('src')}
+  $('mood').textContent=mode==='focus'?'!':mode==='short'?'♪':'';}
 function applyImgs(){
-  let c='',b='',u='';try{c=localStorage.getItem(IMG.cover)||'';b=localStorage.getItem(IMG.bg)||'';u=localStorage.getItem(IMG.buddy)||''}catch(e){}
-  $('buddy').classList.toggle('custom',!!u);if(u)$('bimg').src=u;else $('bimg').removeAttribute('src');
-  $('t_buddy').style.backgroundImage=u?`url("${u}")`:'';
+  let c='',b='',u='',us='',ul='';try{const g=k=>localStorage.getItem(IMG[k])||'';c=g('cover');b=g('bg');u=g('buddy');us=g('buddy_short');ul=g('buddy_long')}catch(e){}
+  BIMG.focus=u;BIMG.short=us;BIMG.long=ul;const any=u||us||ul;
+  $('buddy').classList.toggle('custom',!!any);$('buddy').classList.toggle('solo',!!any&&!(us||ul));buddySrc();
+  $('t_buddy').style.backgroundImage=u?`url("${u}")`:'';$('t_buddy_short').style.backgroundImage=us?`url("${us}")`:'';$('t_buddy_long').style.backgroundImage=ul?`url("${ul}")`:'';
   cover.classList.toggle('img',!!c);cover.style.setProperty('--cimg',c?`url("${c}")`:'none');
   document.body.classList.toggle('hasbg',!!b);$('bgl').style.setProperty('--bimg',b?`url("${b}")`:'none');
   $('t_cover').style.backgroundImage=c?`url("${c}")`:'';$('t_bg').style.backgroundImage=b?`url("${b}")`:'';
-  const has={cover:c,bg:b,buddy:u};
+  const has={cover:c,bg:b,buddy:u,buddy_short:us,buddy_long:ul};
   document.querySelectorAll('[data-rm]').forEach(x=>x.disabled=!has[x.dataset.rm]);
 }
 function shrink(file,max){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
@@ -334,7 +352,7 @@ function shrinkPng(file,max){return new Promise((res,rej)=>{const u=URL.createOb
   im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
 document.querySelectorAll('.ib input[type=file]').forEach(inp=>inp.onchange=async()=>{
   const f=inp.files[0];inp.value='';if(!f)return;$('ierr').textContent='';
-  try{const k=inp.dataset.k,d=k==='buddy'?await shrinkPng(f,240):await shrink(f,1800);localStorage.setItem(IMG[inp.dataset.k],d);applyImgs()}
+  try{const k=inp.dataset.k,d=k.startsWith('buddy')?await shrinkPng(f,240):await shrink(f,1800);localStorage.setItem(IMG[inp.dataset.k],d);applyImgs()}
   catch(e){$('ierr').textContent='Couldn’t save that image. Try a smaller file.'}});
 document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{try{localStorage.removeItem(IMG[b.dataset.rm])}catch(e){}applyImgs()});
 if(cfg.dim==null)cfg.dim=35;$('s_dim').value=cfg.dim;document.body.style.setProperty('--dim',cfg.dim/100);
@@ -355,7 +373,7 @@ function buddyLoop(){
   bb.classList.toggle('bob',moving&&!rm);bi.classList.toggle('bob',moving&&!rm);
   bi.style.transform=bsv.style.transform;
   bd.classList.toggle('idle',!moving&&Date.now()-lastMove>4000);
-  bd.dataset.m=mode;
+  if(bd.dataset.m!==mode){bd.dataset.m=mode;buddySrc()}
   rafB=requestAnimationFrame(buddyLoop);
 }
 function buddyOn(on){
