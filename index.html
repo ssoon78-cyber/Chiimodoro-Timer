@@ -68,7 +68,7 @@ h1{font-size:15px;font-weight:700;color:var(--mute);margin:0 0 18px;text-align:c
 h1 button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:8px 10px;min-height:44px}
 .tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px;margin:0 auto 26px;width:max-content;max-width:100%}
 .tabs button{border:0;background:none;border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer;font-weight:600;font-size:15px;color:var(--mute);white-space:nowrap}
-.tabs button[aria-pressed=true]{background:var(--acc);color:#fff}
+.tabs button[aria-pressed=true]{background:var(--acc);color:var(--btxt,#fff)}
 .dial{position:relative;width:min(340px,78vw);aspect-ratio:1;margin:0 auto}
 .dial svg{width:100%;height:100%;transform:rotate(-90deg)}
 .dial .tr{stroke:var(--ringt,var(--accs))}.dial .pr{stroke:var(--ring,var(--acc));transition:stroke-dashoffset .25s linear,stroke .4s}
@@ -80,8 +80,8 @@ h1 button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;pad
 .task{display:block;width:100%;max-width:380px;margin:22px auto 0;text-align:center;border:0;border-bottom:1.5px dashed var(--line);background:none;padding:10px;font-size:17px}
 .task::placeholder{color:var(--mute)}.task:focus{outline:none;border-bottom-color:var(--acc)}
 .ctl{display:flex;gap:12px;justify-content:center;align-items:center;margin-top:22px}
-.ctl button{border:1px solid var(--line);background:var(--card);border-radius:999px;min-width:52px;height:52px;cursor:pointer;font-weight:600;padding:0 16px}
-.ctl .go{background:var(--acc);border-color:var(--acc);color:#fff;min-width:150px;height:60px;font-size:18px;font-weight:700;box-shadow:0 8px 22px -10px var(--acc)}
+.ctl button{border:1px solid var(--line);background:var(--sbtn,var(--card));border-radius:999px;min-width:52px;height:52px;cursor:pointer;font-weight:600;padding:0 16px}
+.ctl .go{background:var(--acc);border-color:var(--acc);color:var(--btxt,#fff);min-width:150px;height:60px;font-size:18px;font-weight:700;box-shadow:0 8px 22px -10px var(--acc)}
 .loop{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer;font-size:14px;font-weight:500;color:var(--mute)}
 .loop[aria-pressed=true]{background:var(--accs);border-color:transparent;color:var(--acc);font-weight:600}
 .hint{text-align:center;color:var(--mute);font-size:13px;margin-top:12px}
@@ -92,16 +92,16 @@ h1 button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;pad
 .buddy svg{width:100%;height:100%;overflow:visible;transform-origin:50% 95%}
 .buddy .bob{animation:hop .46s cubic-bezier(.3,0,.3,1) infinite}
 @keyframes hop{0%,100%{transform:translateY(0) scale(1.12,.86)}20%{transform:translateY(-4px) scale(.92,1.1)}50%{transform:translateY(-11px) scale(.96,1.05)}80%{transform:translateY(-2px) scale(1.04,.96)}}
-.nod{width:100%;height:100%;transform-origin:50% 95%}
+.nod{position:relative;width:100%;height:100%;transform-origin:50% 95%}
 .nod{animation:squish 1.6s cubic-bezier(.45,0,.3,1) infinite}
 .buddy.idle .nod{animation:nod 1.8s ease-in-out infinite}
 @keyframes squish{0%,100%{transform:scale(1,1) rotate(0)}12%{transform:scale(1.1,.88) rotate(-2deg)}26%{transform:scale(.92,1.09) rotate(2.5deg)}40%{transform:scale(1.05,.95) rotate(-1.5deg)}54%{transform:scale(.98,1.03) rotate(1deg)}68%{transform:scale(1.01,.99)}}
 @keyframes nod{0%,100%{transform:rotate(0)}30%{transform:rotate(24deg) translateY(4px)}42%{transform:rotate(18deg) translateY(4px)}50%{transform:rotate(26deg) translateY(5px)}68%{transform:rotate(0)}}
-.zzh{position:absolute;right:-16px;top:-20px;font:800 18px var(--f);color:var(--ink);opacity:0;transition:opacity .4s;text-shadow:0 0 4px var(--bg)}
+.zzh{position:absolute;right:calc(var(--mr,12%) - 6px);top:calc(var(--mt,14%) - 13px);font:800 16px var(--f);color:var(--ink);opacity:0;transition:opacity .4s;text-shadow:0 0 4px var(--bg)}
 .zzh small{font-size:11px;margin-left:1px;position:relative;top:-8px}
 .buddy.idle .zzh,.buddy[data-m=long] .zzh{opacity:1;animation:zfloat 2s ease-in-out infinite}
 @keyframes zfloat{0%,100%{translate:0 0;opacity:.6}50%{translate:5px -8px;opacity:1}}
-.mood{position:absolute;right:-2px;top:-4px;font:800 15px var(--f);color:var(--acc);opacity:0;transition:opacity .3s;text-shadow:0 0 4px var(--bg)}
+.mood{position:absolute;right:calc(var(--mr,12%) - 2px);top:calc(var(--mt,14%) - 12px);font:800 15px var(--f);color:var(--acc);opacity:0;transition:opacity .3s;text-shadow:0 0 4px var(--bg)}
 .buddy.custom.solo[data-m=focus] .mood,.buddy.custom.solo[data-m=short] .mood{opacity:1}
 .buddy.idle .mood{opacity:0!important}
 .buddy .bimg{display:none;width:100%;height:100%;object-fit:contain;transform-origin:50% 90%;filter:drop-shadow(0 4px 4px rgba(0,0,0,.18))}
@@ -148,8 +148,7 @@ h1 button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;pad
       <path d="M21 36 q2.5 2.5 5 0 M34 36 q2.5 2.5 5 0"/><circle cx="30" cy="43" r="1.6" fill="#2a1410" stroke="none"/></g>
     <g class="hands" fill="#ef5a40" stroke="#b52a18" stroke-width="1.2"><ellipse class="hl" cx="10" cy="40" rx="4.5" ry="5.5"/><ellipse class="hr" cx="50" cy="40" rx="4.5" ry="5.5"/></g>
   </g></svg>
-  <img class="bimg" id="bimg" alt=""></div>
-  <span class="zzh">z<small>z</small></span><span class="mood" id="mood"></span>
+  <img class="bimg" id="bimg" alt=""><span class="zzh">z<small>z</small></span><span class="mood" id="mood"></span></div>
 </div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <button class="celeb" id="big" aria-live="polite" tabindex="-1"><span class="em">🥳</span><h3 id="bigt">All sets done!</h3><p id="bigp">Long break time</p><p style="font-size:13px">Tap to close</p></button>
@@ -269,6 +268,9 @@ summary{cursor:pointer;font-weight:600;padding:14px 0;min-height:44px}
         <p class="ierr" id="ierr"></p>
         <h3>Colors</h3>
         <div class="crow"><span class="nm">Timer ring</span><input type="color" id="c_ring" aria-label="Timer ring color"><button class="ib rm" data-cr="ring">Reset</button></div>
+        <div class="crow"><span class="nm">Buttons &amp; highlights</span><input type="color" id="c_acc" aria-label="Button color"><button class="ib rm" data-cr="acc">Reset</button></div>
+        <div class="crow"><span class="nm">Button text</span><input type="color" id="c_btxt" aria-label="Button text color"><button class="ib rm" data-cr="btxt">Reset</button></div>
+        <div class="crow"><span class="nm">Small round buttons</span><input type="color" id="c_sbtn" aria-label="Small button color"><button class="ib rm" data-cr="sbtn">Reset</button></div>
         <div class="crow"><span class="nm">All text</span><input type="color" id="c_text" aria-label="All text color"><button class="ib rm" data-cr="text">Reset</button></div>
         <div class="crow"><span class="nm">Timer numbers</span><input type="color" id="c_digit" aria-label="Timer numbers color"><button class="ib rm" data-cr="digit">Reset</button></div>
         <div class="crow"><span class="nm">Panel behind timer</span><input type="color" id="c_panel" aria-label="Panel color"><button class="ib rm" data-cr="panel">Reset</button></div>
@@ -370,6 +372,13 @@ const BIMG={focus:'',short:'',long:''};
 const BG={d:'',m:''},mq=matchMedia('(max-width: 700px)');
 function pickBg(){const u=mq.matches?(BG.m||BG.d):(BG.d||BG.m);document.body.classList.toggle('hasbg',!!u);$('bgl').style.setProperty('--bimg',u?`url("${u}")`:'none')}
 mq.addEventListener?mq.addEventListener('change',pickBg):mq.addListener(pickBg);let bShown='';
+function fitMarks(){const im=$('bimg'),b=$('buddy');
+  if(!b.classList.contains('custom')||!im.naturalWidth){b.style.removeProperty('--mt');b.style.removeProperty('--mr');return}
+  try{const N=100,cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d'),ar=im.naturalWidth/im.naturalHeight;
+    const w=ar>=1?N:N*ar,h=ar>=1?N/ar:N;x.drawImage(im,(N-w)/2,(N-h)/2,w,h);const d=x.getImageData(0,0,N,N).data;
+    let top=N,right=0;for(let y=0;y<N;y++)for(let X=0;X<N;X++){if(d[(y*N+X)*4+3]>40){if(y<top)top=y;if(X>right)right=X}}
+    if(top===N)return;b.style.setProperty('--mt',top+'%');b.style.setProperty('--mr',(N-1-right)+'%')}catch(e){}}
+$('bimg').addEventListener('load',fitMarks);
 function buddySrc(){const u=BIMG[mode]||BIMG.focus||BIMG.short||BIMG.long;if(u!==bShown){bShown=u;if(u)$('bimg').src=u;else $('bimg').removeAttribute('src')}
   $('mood').textContent=mode==='focus'?'!':mode==='short'?'♪':'';}
 function applyImgs(){
@@ -401,19 +410,23 @@ if(cfg.dim==null)cfg.dim=35;$('s_dim').value=cfg.dim;document.body.style.setProp
 $('s_dim').oninput=e=>{cfg.dim=+e.target.value;document.body.style.setProperty('--dim',cfg.dim/100);store.set('pomo.cfg.v2',cfg)};
 applyImgs();
 // colors
-const CDEF={ring:'#e2412b',digit:'#1d1715',panel:'#ffffff',text:'#1d1715'};
+const CDEF={ring:'#e2412b',digit:'#1d1715',panel:'#ffffff',text:'#1d1715',acc:'#e2412b',btxt:'#ffffff',sbtn:'#ffffff'};
+const CK=Object.keys(CDEF);
 function hexA(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`}
 function applyColors(){const st=document.body.style;
   cfg.ring?(st.setProperty('--ring',cfg.ring),st.setProperty('--ringt',hexA(cfg.ring,.2))):(st.removeProperty('--ring'),st.removeProperty('--ringt'));
   cfg.digit?st.setProperty('--digit',cfg.digit):st.removeProperty('--digit');
+  cfg.acc?(st.setProperty('--acc',cfg.acc),st.setProperty('--accs',hexA(cfg.acc,.18))):(st.removeProperty('--acc'),st.removeProperty('--accs'));
+  cfg.btxt?st.setProperty('--btxt',cfg.btxt):st.removeProperty('--btxt');
+  cfg.sbtn?st.setProperty('--sbtn',cfg.sbtn):st.removeProperty('--sbtn');
   cfg.text?(st.setProperty('--ink',cfg.text),st.setProperty('--mute',hexA(cfg.text,.62))):(st.removeProperty('--ink'),st.removeProperty('--mute'));
   cfg.panel?st.setProperty('--panel',cfg.panel):st.removeProperty('--panel');
   document.body.classList.toggle('panel',!!cfg.panel);
   st.setProperty('--pa',cfg.pa);
-  ['ring','digit','panel','text'].forEach(k=>{$('c_'+k).value=cfg[k]||CDEF[k];document.querySelector(`[data-cr=${k}]`).disabled=!cfg[k]});
+  CK.forEach(k=>{$('c_'+k).value=cfg[k]||CDEF[k];document.querySelector(`[data-cr=${k}]`).disabled=!cfg[k]});
 }
 if(cfg.pa==null)cfg.pa=74;$('s_pa').value=cfg.pa;
-['ring','digit','panel','text'].forEach(k=>$('c_'+k).oninput=e=>{cfg[k]=e.target.value;store.set('pomo.cfg.v2',cfg);applyColors()});
+CK.forEach(k=>$('c_'+k).oninput=e=>{cfg[k]=e.target.value;store.set('pomo.cfg.v2',cfg);applyColors()});
 document.querySelectorAll('[data-cr]').forEach(b=>b.onclick=()=>{cfg[b.dataset.cr]=null;store.set('pomo.cfg.v2',cfg);applyColors()});
 $('s_pa').oninput=e=>{cfg.pa=+e.target.value;store.set('pomo.cfg.v2',cfg);applyColors()};
 applyColors();
