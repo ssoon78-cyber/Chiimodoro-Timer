@@ -304,6 +304,19 @@ summary{cursor:pointer;font-weight:600;padding:14px 0;min-height:44px}
 .crow .nm{flex:1 1 120px;font-size:15px;color:var(--ink)}
 .crow input[type=color]{width:52px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:4px;cursor:pointer}
 .crow .ib.rm:disabled,.ib.rm:disabled{opacity:.4;cursor:default}
+.pconly{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;vertical-align:middle;background:color-mix(in srgb,var(--acc) 16%,transparent);color:color-mix(in srgb,var(--acc) 70%,var(--ink))}
+.mobnote{display:none}
+@media (max-width:600px),(hover:none){
+  .mobnote{display:block}
+  .snd .srow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px}
+  .snd .srow span{grid-column:1/-1;font-size:14px}
+  .snd .srow select{width:100%;min-width:0}
+  .irow .thumb{width:48px;height:48px}
+  .grid label{font-size:12.5px}
+  .chk{font-size:14px!important}
+  body.inapp .palbtn{position:absolute;top:10px;right:10px}
+  .panel{padding-bottom:max(28px,env(safe-area-inset-bottom))}
+}
 .snd{grid-column:1/-1;display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px}
 .snd h3{margin:4px 0 0;font-size:14px;font-weight:700}
 .srow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.srow span{flex:1 1 130px;font-size:14px;color:var(--ink)}
@@ -415,7 +428,7 @@ body.minimode .dial{width:min(240px,60vh,80vw)}
         <div class="srow"><span>Plays while focusing</span><select id="s_amb" aria-label="Background sound"></select><button class="ib" type="button" id="ambTry">▶ 5s</button></div>
         <label class="dimr">Background volume<input type="range" id="s_av" min="0" max="100" step="5"></label>
       </div>
-      <label class="chk"><input type="checkbox" id="s_buddy"> Cursor buddy — follows your mouse</label>
+      <label class="chk"><input type="checkbox" id="s_buddy"> Cursor buddy — follows your mouse (PC only)</label>
       <div class="imgs">
         <h3>Images</h3>
         <div class="irow"><span class="thumb" id="t_cover"></span><span class="nm">Cover — desktop</span>
@@ -427,7 +440,8 @@ body.minimode .dial{width:min(240px,60vh,80vw)}
         <div class="irow"><span class="thumb" id="t_bg_m"></span><span class="nm">Background — mobile</span>
           <label class="ib">Upload<input type="file" accept="image/*" data-k="bg_m"></label><button class="ib rm" data-rm="bg_m">Remove</button></div>
         <p class="hint" style="text-align:left;margin:0">Mobile is used on screens narrower than 700px. If one is missing, the other is used.</p>
-        <h3 style="margin-top:6px">Cursor buddy</h3>
+        <h3 style="margin-top:6px">Cursor buddy <span class="pconly">PC only</span></h3>
+        <p class="hint mobnote" style="text-align:left;margin:0">The cursor buddy follows your mouse, so it only appears on desktop computers. It is hidden on phones and tablets.</p>
         <p class="hint" style="text-align:left;margin:0">Upload one image, or one per mode so the expression changes. Missing ones use the Focus image.</p>
         <div class="irow"><span class="thumb" id="t_buddy" style="background-size:contain"></span><span class="nm">Focus face</span>
           <label class="ib">Upload<input type="file" accept="image/*" data-k="buddy"></label><button class="ib rm" data-rm="buddy">Remove</button></div>
