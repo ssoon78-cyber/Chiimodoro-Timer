@@ -22,7 +22,7 @@ body[data-m=long]{--acc:#1f7a8c;--accs:light-dark(#d8eef2,#10262b)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f);overflow-x:clip;transition:background .4s}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--acc);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){:not(.buddy,.buddy *,.celeb,.celeb *,.pop){animation:none!important;transition:none!important}}
 </style>
 </head>
 <body data-m="focus">
@@ -91,21 +91,21 @@ h1 button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;pad
 .buddy.on{opacity:1}
 .buddy svg{width:100%;height:100%;overflow:visible;transform-origin:50% 90%}
 .buddy .bob{animation:hop .42s ease-in-out infinite}
-@keyframes hop{50%{transform:translateY(-5px) scale(1.04,.96)}}
+@keyframes hop{50%{transform:translateY(-10px) scale(1.06,.94)}}
 .nod{width:100%;height:100%;transform-origin:50% 95%}
 .buddy.idle .nod{animation:nod 1.8s ease-in-out infinite}
-@keyframes nod{0%,100%{transform:rotate(0)}35%{transform:rotate(14deg) translateY(2px)}45%{transform:rotate(10deg) translateY(2px)}60%{transform:rotate(0)}}
-.zzh{position:absolute;right:-14px;top:-16px;font:800 15px var(--f);color:var(--ink);opacity:0;transition:opacity .4s;text-shadow:0 0 4px var(--bg)}
+@keyframes nod{0%,100%{transform:rotate(0)}30%{transform:rotate(24deg) translateY(4px)}42%{transform:rotate(18deg) translateY(4px)}50%{transform:rotate(26deg) translateY(5px)}68%{transform:rotate(0)}}
+.zzh{position:absolute;right:-16px;top:-20px;font:800 18px var(--f);color:var(--ink);opacity:0;transition:opacity .4s;text-shadow:0 0 4px var(--bg)}
 .zzh small{font-size:11px;margin-left:1px;position:relative;top:-8px}
 .buddy.idle .zzh,.buddy[data-m=long] .zzh{opacity:1;animation:zfloat 2s ease-in-out infinite}
-@keyframes zfloat{50%{translate:3px -4px}}
+@keyframes zfloat{0%,100%{translate:0 0;opacity:.6}50%{translate:5px -8px;opacity:1}}
 .mood{position:absolute;left:-12px;top:-14px;font:800 16px var(--f);color:var(--acc);opacity:0;transition:opacity .3s;text-shadow:0 0 4px var(--bg)}
 .buddy.custom.solo[data-m=focus] .mood,.buddy.custom.solo[data-m=short] .mood{opacity:1}
 .buddy.idle .mood{opacity:0!important}
 .buddy .bimg{display:none;width:100%;height:100%;object-fit:contain;transform-origin:50% 90%;filter:drop-shadow(0 4px 4px rgba(0,0,0,.18))}
 .buddy.custom svg{display:none}.buddy.custom .bimg{display:block}
 .buddy.custom.big{width:84px;height:84px}
-@keyframes hop2{50%{translate:0 -5px;scale:1.04 .96}}
+@keyframes hop2{50%{translate:0 -10px;scale:1.06 .94}}
 .buddy.custom .bimg.bob{animation:hop2 .42s ease-in-out infinite}
 .buddy .hands{display:none}
 .buddy.clap .hands{display:inline}
@@ -362,17 +362,17 @@ applyImgs();
 const bd=$('buddy'),bsv=bd.querySelector('svg'),bb=$('bbody'),bi=$('bimg');
 if(cfg.big==null)cfg.big=false;$('s_big').checked=cfg.big;bd.classList.toggle('big',cfg.big);
 $('s_big').onchange=e=>{cfg.big=e.target.checked;store.set('pomo.cfg.v2',cfg);bd.classList.toggle('big',cfg.big)};
-const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rm=false; // buddy & confetti always animate (asked for)
 let tx=-100,ty=-100,bx=-100,by=-100,seen=false,lastMove=0,rafB=null;
 if(cfg.buddy==null)cfg.buddy=true;$('s_buddy').checked=cfg.buddy;
 function buddyLoop(){
-  const dx=tx-bx,dy=ty-by;bx+=dx*(rm?1:.12);by+=dy*(rm?1:.12);
-  const sp=Math.hypot(dx,dy),moving=sp>3;
+  const dx=tx-bx,dy=ty-by;bx+=dx*.07;by+=dy*.07;
+  const sp=Math.hypot(dx,dy),moving=sp>4;
   bd.style.transform=`translate(${bx-29}px,${by-50}px)`;
-  bsv.style.transform=`rotate(${Math.max(-18,Math.min(18,dx*.25))}deg)`;
+  bsv.style.transform=`rotate(${Math.max(-28,Math.min(28,dx*.35))}deg)`;
   bb.classList.toggle('bob',moving&&!rm);bi.classList.toggle('bob',moving&&!rm);
   bi.style.transform=bsv.style.transform;
-  bd.classList.toggle('idle',!moving&&Date.now()-lastMove>4000);
+  bd.classList.toggle('idle',!moving&&Date.now()-lastMove>3000);
   if(bd.dataset.m!==mode){bd.dataset.m=mode;buddySrc()}
   rafB=requestAnimationFrame(buddyLoop);
 }
