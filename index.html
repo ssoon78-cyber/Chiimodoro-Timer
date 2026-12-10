@@ -89,7 +89,7 @@ h1 button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;pad
 .ctl button:not(.go){width:52px;min-width:52px;padding:0}
 @media (max-width:600px){.ctl button:not(.go){width:48px;min-width:48px}}
 /* liquid-glass buttons: clear, Apple-style */
-.ctl button,.loop,.tabs,.tabs button[aria-pressed=true]{position:relative;-webkit-backdrop-filter:blur(22px) saturate(1.9) brightness(1.06);backdrop-filter:blur(22px) saturate(1.9) brightness(1.06);border:1px solid rgba(255,255,255,.55);
+.ctl button,.loop,.tabs,.tabs button[aria-pressed=true]{position:relative;-webkit-backdrop-filter:blur(22px) saturate(1.9) brightness(1.06);backdrop-filter:blur(22px) saturate(1.9) brightness(1.06);border:1px solid rgba(255,255,255,.4);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(255,255,255,.22),inset 0 0 14px rgba(255,255,255,.16),0 10px 28px -12px rgba(20,20,40,.35);transition:transform .15s,box-shadow .2s,background .3s}
 .ctl button:not(.go),.loop,.tabs{background:linear-gradient(140deg,color-mix(in srgb,var(--sbtn,#fff) 34%,transparent) 0%,color-mix(in srgb,var(--sbtn,#fff) 8%,transparent) 60%,color-mix(in srgb,var(--sbtn,#fff) 18%,transparent) 100%);color:var(--ink)}
 .loop,.tabs{background:linear-gradient(140deg,rgba(255,255,255,.34),rgba(255,255,255,.06) 60%,rgba(255,255,255,.16))}
@@ -112,6 +112,26 @@ body.solid .loop{background:var(--card);color:color-mix(in srgb,var(--acc) 70%,v
 body.solid .loop[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 16%,var(--card));border-color:transparent}
 body.solid .ctl button:hover,body.solid .loop:hover{filter:brightness(1.04)}
 .ib.on{background:var(--acc);color:#fff;border-color:transparent}
+/* glass volume + hover (Clear / Glass) */
+body:not(.solid) .ctl button,body:not(.solid) .loop{transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .3s,filter .3s;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.35),inset 0 -6px 10px -5px rgba(30,20,60,.14),inset 0 0 0 1px rgba(255,255,255,.18),0 1px 2px rgba(0,0,0,.08),0 14px 30px -12px rgba(20,20,60,.42)}
+body:not(.solid) .ctl button:not(.go),body:not(.solid) .loop{-webkit-backdrop-filter:blur(6px) saturate(1.6);backdrop-filter:blur(6px) saturate(1.6)}
+body:not(.solid) .loop[aria-pressed=true]{background:radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.22),rgba(255,255,255,0) 55%),linear-gradient(180deg,color-mix(in srgb,var(--acc) 14%,transparent),color-mix(in srgb,var(--acc) 3%,transparent) 55%,color-mix(in srgb,var(--acc) 9%,transparent))}
+body:not(.solid) .ctl button:not(.go),body:not(.solid) .loop{background:radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.22),rgba(255,255,255,0) 55%),linear-gradient(180deg,color-mix(in srgb,var(--sbtn,#fff) 18%,transparent),color-mix(in srgb,var(--sbtn,#fff) 3%,transparent) 55%,color-mix(in srgb,var(--sbtn,#fff) 12%,transparent))}
+body:not(.solid) .ctl .go{background:radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.3),rgba(255,255,255,0) 55%),linear-gradient(180deg,color-mix(in srgb,var(--acc) 50%,rgba(255,255,255,.3)),color-mix(in srgb,var(--acc) 22%,transparent) 55%,color-mix(in srgb,var(--acc) 42%,transparent));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.4),inset 0 -8px 14px -6px color-mix(in srgb,var(--acc) 55%,rgba(0,0,0,.25)),inset 0 0 0 1px rgba(255,255,255,.25),0 1px 2px rgba(0,0,0,.08),0 16px 34px -12px color-mix(in srgb,var(--acc) 80%,rgba(0,0,0,.3))}
+body:not(.solid) .ctl button::before,body:not(.solid) .loop::before{inset:1.5px 18% auto;height:38%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,0));opacity:.7;transition:opacity .3s,transform .35s}
+body:not(.solid) .ctl button::after,body:not(.solid) .loop::after{content:"";position:absolute;left:20%;right:20%;bottom:3px;height:30%;border-radius:999px;pointer-events:none;background:radial-gradient(60% 100% at 50% 100%,rgba(255,255,255,.3),rgba(255,255,255,0));opacity:.6;transition:opacity .3s}
+body:not(.solid) .ctl button:hover,body:not(.solid) .loop:hover{transform:translateY(-2px) scale(1.04);filter:saturate(1.1) brightness(1.03);
+  box-shadow:inset 0 2px 1px #fff,inset 0 -1px 0 rgba(255,255,255,.7),inset 0 -6px 12px -4px rgba(30,20,60,.18),inset 0 0 0 1px rgba(255,255,255,.35),0 0 0 4px rgba(255,255,255,.1),0 20px 36px -14px rgba(20,20,60,.42)}
+body:not(.solid) .ctl .go:hover{box-shadow:inset 0 2px 1px #fff,inset 0 -1px 0 rgba(255,255,255,.7),inset 0 -8px 14px -6px color-mix(in srgb,var(--acc) 60%,rgba(0,0,0,.25)),0 0 0 6px color-mix(in srgb,var(--acc) 22%,transparent),0 24px 44px -14px color-mix(in srgb,var(--acc) 90%,rgba(0,0,0,.3))}
+body:not(.solid) .ctl button:hover::before,body:not(.solid) .loop:hover::before{opacity:.9;transform:translateY(-1px)}
+body:not(.solid) .ctl button:hover::after,body:not(.solid) .loop:hover::after{opacity:1}
+body:not(.solid) .ctl button:active,body:not(.solid) .loop:active{transform:translateY(1px) scale(.95);transition-duration:.1s;box-shadow:inset 0 3px 8px rgba(30,20,60,.18),inset 0 -1px 0 rgba(255,255,255,.6),0 6px 14px -8px rgba(20,20,60,.35)}
+body:not(.solid) .tabs button{transition:transform .3s cubic-bezier(.34,1.56,.64,1),color .2s}
+body:not(.solid) .tabs button:not([aria-pressed=true]):hover{color:var(--ink);transform:translateY(-1px)}
+body:not(.solid) .tabs button[aria-pressed=true]{background:radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.3),rgba(255,255,255,0) 60%),linear-gradient(180deg,color-mix(in srgb,var(--acc) 50%,rgba(255,255,255,.3)),color-mix(in srgb,var(--acc) 26%,transparent));
+  box-shadow:inset 0 2px 1px rgba(255,255,255,.95),inset 0 -4px 8px -4px color-mix(in srgb,var(--acc) 55%,rgba(0,0,0,.2)),0 8px 18px -8px color-mix(in srgb,var(--acc) 70%,transparent)}
 .hint{text-align:center;color:var(--mute);font-size:13px;margin-top:12px}
 </style>
 <style>
