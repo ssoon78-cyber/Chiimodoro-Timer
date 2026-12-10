@@ -422,7 +422,6 @@ body.minimode .dial{width:min(240px,60vh,80vw)}
           <label class="ib">Upload<input type="file" accept="image/*" data-k="cover"></label><button class="ib rm" data-rm="cover">Remove</button></div>
         <div class="irow"><span class="thumb" id="t_cover_m"></span><span class="nm">Cover — mobile</span>
           <label class="ib">Upload<input type="file" accept="image/*" data-k="cover_m"></label><button class="ib rm" data-rm="cover_m">Remove</button></div>
-        <div class="srow"><span>Cover — keep which part</span><select id="s_cpos" aria-label="Which part of the cover picture to keep"><option value="center">Center</option><option value="left">Left side</option><option value="right">Right side</option><option value="top">Top</option><option value="bottom">Bottom</option></select></div>
         <div class="irow"><span class="thumb" id="t_bg"></span><span class="nm">Background — desktop</span>
           <label class="ib">Upload<input type="file" accept="image/*" data-k="bg"></label><button class="ib rm" data-rm="bg">Remove</button></div>
         <div class="irow"><span class="thumb" id="t_bg_m"></span><span class="nm">Background — mobile</span>
@@ -591,7 +590,16 @@ const IMG={cover:'pomo.img.cover',cover_m:'pomo.img.cover_m',bg:'pomo.img.bg',bg
 const BIMG={focus:'',short:'',long:''};
 const BG={d:'',m:''},mq=matchMedia('(max-width: 700px)');
 const CV={d:'',m:''};
-function pickCover(){const tall=innerHeight>innerWidth*1.1,u=tall?(CV.m||CV.d):(CV.d||CV.m);cover.classList.toggle('img',!!u);cover.classList.remove('fit');cover.style.setProperty('--cimg',u?`url("${u}")`:'none')}
+// Fill the screen, and auto-aim the crop at the picture's subject (the area that differs most from its edges)
+const FOC={};
+function subjectOf(u,cb){if(FOC[u])return cb(FOC[u]);const im=new Image();im.onload=()=>{try{
+  const N=64,cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d');x.drawImage(im,0,0,N,N);const d=x.getImageData(0,0,N,N).data;
+  let br=0,bg=0,bb=0,n=0;for(let i=0;i<N;i++)for(const [px,py] of [[i,0],[i,N-1],[0,i],[N-1,i]]){const k=(py*N+px)*4;br+=d[k];bg+=d[k+1];bb+=d[k+2];n++}br/=n;bg/=n;bb/=n;
+  let sx=0,sy=0,sw=0;for(let y=0;y<N;y++)for(let X=0;X<N;X++){const k=(y*N+X)*4,dist=Math.hypot(d[k]-br,d[k+1]-bg,d[k+2]-bb);if(dist>45){const w=dist;sx+=X*w;sy+=y*w;sw+=w}}
+  FOC[u]={w:im.naturalWidth,h:im.naturalHeight,fx:sw?(sx/sw+.5)/N:.5,fy:sw?(sy/sw+.5)/N:.5}}catch(e){FOC[u]={w:im.naturalWidth,h:im.naturalHeight,fx:.5,fy:.5}}cb(FOC[u])};im.src=u}
+function pickCover(){const tall=innerHeight>innerWidth*1.1,u=tall?(CV.m||CV.d):(CV.d||CV.m);cover.classList.toggle('img',!!u);cover.style.setProperty('--cimg',u?`url("${u}")`:'none');
+  if(!u)return;subjectOf(u,f=>{const W=innerWidth,H=innerHeight,sc=Math.max(W/f.w,H/f.h),dw=f.w*sc,dh=f.h*sc;
+    const ox=Math.min(0,Math.max(W-dw,W/2-f.fx*dw)),oy=Math.min(0,Math.max(H-dh,H*.42-f.fy*dh));cover.style.setProperty('--cpos',`${Math.round(ox)}px ${Math.round(oy)}px`)})}
 function pickBg(){const u=mq.matches?(BG.m||BG.d):(BG.d||BG.m);document.body.classList.toggle('hasbg',!!u);$('bgl').style.setProperty('--bimg',u?`url("${u}")`:'none')}
 mq.addEventListener?mq.addEventListener('change',pickBg):mq.addListener(pickBg);let bShown='';
 function fitMarks(){const im=$('bimg'),b=$('buddy');
@@ -632,9 +640,6 @@ document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{try{localStorag
 if(cfg.dim==null)cfg.dim=35;$('s_dim').value=cfg.dim;document.body.style.setProperty('--dim',cfg.dim/100);
 $('s_dim').oninput=e=>{cfg.dim=+e.target.value;document.body.style.setProperty('--dim',cfg.dim/100);store.set('pomo.cfg.v2',cfg)};
 applyImgs();
-const POS={center:'center',left:'left center',right:'right center',top:'center top',bottom:'center bottom'};
-cfg.cpos=cfg.cpos||'center';$('s_cpos').value=cfg.cpos;cover.style.setProperty('--cpos',POS[cfg.cpos]);
-$('s_cpos').onchange=e=>{cfg.cpos=e.target.value;store.set('pomo.cfg.v2',cfg);cover.style.setProperty('--cpos',POS[cfg.cpos])};
 addEventListener('resize',pickCover);
 // colors
 const CDEF={ring:'#e2412b',digit:'#1d1715',panel:'#ffffff',text:'#1d1715',acc:'#e2412b',btxt:'#ffffff',sbtn:'#ffffff',mark:'#b0301f'};
