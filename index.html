@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chiimodoro Timer</title>
 <meta name="claude:search" content="Chiimodoro Timer, a pomodoro focus timer that opens on a full-screen tomato-red intro cover; tapping it reveals a large progress-ring clock with start, pause, reset and skip controls. It cycles focus, short break and long break sessions continuously, with a toggle to pause between sessions, adjustable durations, a task label, a log of today's finished sessions, and settings to upload your own cover image and timer background with a dim slider. A small original tomato character follows the mouse cursor and changes expression with the mode. Also known as a focus timer, tomato timer or work-break timer.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e2412b">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chiimodoro">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
@@ -633,6 +640,8 @@ $('big').onclick=closeBig;
 $('tc3').onclick=celebrate3;$('tcf').onclick=celebrateBig;
 document.addEventListener('visibilitychange',()=>{if(tick){left=(endAt-Date.now())/1000;if(left<=0){left=0;done()}draw()}});
 draw();renderLog();
+// offline app support (works on the GitHub page)
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js')}catch(e){}
 }
 </script>
 </body>
