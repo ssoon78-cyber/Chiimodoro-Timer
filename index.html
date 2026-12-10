@@ -230,6 +230,37 @@ summary{cursor:pointer;font-weight:600;padding:14px 0;min-height:44px}
   .irow{gap:8px}.irow .nm,.crow .nm{flex-basis:100%;order:-1;margin-bottom:-2px}
 }
 </style>
+<style>
+.palbtn{position:fixed;left:16px;bottom:16px;z-index:24;border:0;border-radius:999px;padding:12px 18px;min-height:48px;font-weight:700;font-size:14px;cursor:pointer;background:var(--ink);color:var(--bg);box-shadow:0 8px 24px -8px rgba(0,0,0,.45)}
+.pal{position:fixed;right:16px;top:16px;z-index:25;width:min(320px,calc(100vw - 24px));max-height:calc(100svh - 32px);overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 50px -12px rgba(0,0,0,.4);padding:0 16px 14px;display:none}
+.pal.open{display:block}
+.palbtn{display:none}body.inapp .palbtn{display:block}
+.pal header{position:sticky;top:0;background:var(--card);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0 10px;cursor:grab;touch-action:none;z-index:1}
+.pal header b{font-size:15px}.pal header span{font-size:12px;color:var(--mute);flex:1}
+.pal .x{border:0;background:none;font-size:22px;line-height:1;cursor:pointer;width:40px;height:40px;color:var(--ink)}
+.pal .body{display:grid;gap:10px}
+@media (max-width:600px){
+  .pal{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:44svh;transform:none!important}
+  .pal header{cursor:default}.pal header span{display:none}
+  .pal .crow .nm{flex-basis:auto;order:0;margin:0;font-size:14px}
+  .palbtn{left:10px;bottom:10px}
+}
+</style>
+<button class="palbtn" id="palbtn" type="button">Colors</button>
+<aside class="pal" id="pal" aria-label="Color palette">
+  <header id="palh"><b>Colors</b><span>Drag to move</span><button class="x" id="palx" aria-label="Close palette">×</button></header>
+  <div class="body">
+<div class="crow"><span class="nm">Timer ring</span><input type="color" id="c_ring" aria-label="Timer ring color"><button class="ib rm" data-cr="ring">Reset</button></div>
+<div class="crow"><span class="nm">Buttons &amp; highlights</span><input type="color" id="c_acc" aria-label="Button color"><button class="ib rm" data-cr="acc">Reset</button></div>
+<div class="crow"><span class="nm">Button text</span><input type="color" id="c_btxt" aria-label="Button text color"><button class="ib rm" data-cr="btxt">Reset</button></div>
+<div class="crow"><span class="nm">Small round buttons</span><input type="color" id="c_sbtn" aria-label="Small button color"><button class="ib rm" data-cr="sbtn">Reset</button></div>
+<div class="crow"><span class="nm">All text</span><input type="color" id="c_text" aria-label="All text color"><button class="ib rm" data-cr="text">Reset</button></div>
+<div class="crow"><span class="nm">Timer numbers</span><input type="color" id="c_digit" aria-label="Timer numbers color"><button class="ib rm" data-cr="digit">Reset</button></div>
+<div class="crow"><span class="nm">Panel behind timer</span><input type="color" id="c_panel" aria-label="Panel color"><button class="ib rm" data-cr="panel">Reset</button></div>
+<label class="dimr">Panel opacity<input type="range" id="s_pa" min="0" max="100" step="5"></label>
+<label class="dimr">Background dim<input type="range" id="s_dim" min="0" max="85" step="5"></label>
+  </div>
+</aside>
 <section class="panel">
   <div class="log">
     <h2>Today <span id="sum"></span></h2>
@@ -264,17 +295,8 @@ summary{cursor:pointer;font-weight:600;padding:14px 0;min-height:44px}
         <div class="irow"><span class="thumb" id="t_buddy_long" style="background-size:contain"></span><span class="nm">Long break face</span>
           <label class="ib">Upload<input type="file" accept="image/*" data-k="buddy_long"></label><button class="ib rm" data-rm="buddy_long">Remove</button></div>
         <label class="chk" style="font-size:14px!important"><input type="checkbox" id="s_big"> Larger buddy</label>
-        <label class="dimr">Background dim<input type="range" id="s_dim" min="0" max="85" step="5"></label>
+        <button class="ib" id="openPal" type="button" style="justify-self:start">Open color palette</button>
         <p class="ierr" id="ierr"></p>
-        <h3>Colors</h3>
-        <div class="crow"><span class="nm">Timer ring</span><input type="color" id="c_ring" aria-label="Timer ring color"><button class="ib rm" data-cr="ring">Reset</button></div>
-        <div class="crow"><span class="nm">Buttons &amp; highlights</span><input type="color" id="c_acc" aria-label="Button color"><button class="ib rm" data-cr="acc">Reset</button></div>
-        <div class="crow"><span class="nm">Button text</span><input type="color" id="c_btxt" aria-label="Button text color"><button class="ib rm" data-cr="btxt">Reset</button></div>
-        <div class="crow"><span class="nm">Small round buttons</span><input type="color" id="c_sbtn" aria-label="Small button color"><button class="ib rm" data-cr="sbtn">Reset</button></div>
-        <div class="crow"><span class="nm">All text</span><input type="color" id="c_text" aria-label="All text color"><button class="ib rm" data-cr="text">Reset</button></div>
-        <div class="crow"><span class="nm">Timer numbers</span><input type="color" id="c_digit" aria-label="Timer numbers color"><button class="ib rm" data-cr="digit">Reset</button></div>
-        <div class="crow"><span class="nm">Panel behind timer</span><input type="color" id="c_panel" aria-label="Panel color"><button class="ib rm" data-cr="panel">Reset</button></div>
-        <label class="dimr">Panel opacity<input type="range" id="s_pa" min="0" max="100" step="5"></label>
         <h3>Celebrations</h3>
         <p class="hint" style="text-align:left;margin:0">Set 3 ends: clapping + confetti. Final set ends: big celebration.</p>
         <div class="irow"><button class="ib" id="tc3">Preview set 3</button><button class="ib" id="tcf">Preview final set</button></div>
@@ -350,9 +372,9 @@ function chime(){
       g.gain.setValueAtTime(0,ac.currentTime+t);g.gain.linearRampToValueAtTime(.25,ac.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t+.6);
       o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.65)})}catch(e){}
 }
-function openTimer(){coverOn=false;cover.classList.add('off');unlock();setTimeout(()=>$('go').focus({preventScroll:true}),600)}
+function openTimer(){coverOn=false;document.body.classList.add('inapp');cover.classList.add('off');unlock();setTimeout(()=>$('go').focus({preventScroll:true}),600)}
 cover.onclick=openTimer;
-$('back').onclick=()=>{coverOn=true;cover.classList.remove('off');cover.focus()};
+$('back').onclick=()=>{coverOn=true;document.body.classList.remove('inapp');palOpen(false);cover.classList.remove('off');cover.focus()};
 $('go').onclick=()=>{unlock();tick?(stop(),draw()):start()};
 $('reset').onclick=()=>{stop();left=total;draw()};
 $('skip').onclick=()=>{stop();next()};
@@ -423,13 +445,21 @@ function applyColors(){const st=document.body.style;
   cfg.panel?st.setProperty('--panel',cfg.panel):st.removeProperty('--panel');
   document.body.classList.toggle('panel',!!cfg.panel);
   st.setProperty('--pa',cfg.pa);
-  CK.forEach(k=>{$('c_'+k).value=cfg[k]||CDEF[k];document.querySelector(`[data-cr=${k}]`).disabled=!cfg[k]});
+  CK.forEach(k=>{$('c_'+k).value=cfg[k]||(k==='ring'&&cfg.acc)||CDEF[k];document.querySelector(`[data-cr=${k}]`).disabled=!cfg[k]});
 }
 if(cfg.pa==null)cfg.pa=74;$('s_pa').value=cfg.pa;
 CK.forEach(k=>$('c_'+k).oninput=e=>{cfg[k]=e.target.value;store.set('pomo.cfg.v2',cfg);applyColors()});
 document.querySelectorAll('[data-cr]').forEach(b=>b.onclick=()=>{cfg[b.dataset.cr]=null;store.set('pomo.cfg.v2',cfg);applyColors()});
 $('s_pa').oninput=e=>{cfg.pa=+e.target.value;store.set('pomo.cfg.v2',cfg);applyColors()};
 applyColors();
+// floating palette
+const pal=$('pal');
+function palOpen(o){pal.classList.toggle('open',o);$('palbtn').textContent=o?'Close colors':'Colors';if(o)window.scrollTo({top:0,behavior:'smooth'})}
+$('palbtn').onclick=()=>palOpen(!pal.classList.contains('open'));$('palx').onclick=()=>palOpen(false);$('openPal').onclick=()=>palOpen(true);
+{let sx,sy,ox=0,oy=0,drag=false;
+ $('palh').addEventListener('pointerdown',e=>{if(e.target.closest('button')||innerWidth<=600)return;drag=true;sx=e.clientX-ox;sy=e.clientY-oy;$('palh').setPointerCapture(e.pointerId)});
+ $('palh').addEventListener('pointermove',e=>{if(!drag)return;ox=e.clientX-sx;oy=e.clientY-sy;pal.style.transform=`translate(${ox}px,${oy}px)`});
+ $('palh').addEventListener('pointerup',()=>drag=false);}
 // cursor buddy
 const bd=$('buddy'),bsv=bd.querySelector('svg'),bb=$('bbody'),bi=$('bimg');
 if(cfg.big==null)cfg.big=false;$('s_big').checked=cfg.big;bd.classList.toggle('big',cfg.big);
