@@ -345,13 +345,6 @@ body.minimode .dial{width:min(240px,60vh,80vw)}
   background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,.1));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 4px 12px -6px rgba(0,0,0,.3);transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
 .minib:hover{transform:translateY(-1px) scale(1.04)}
 @media (max-width:600px),(hover:none),(pointer:coarse){.minib{display:none!important}}
-/* compact layout when the app window is small */
-@media (max-height:560px) and (hover:hover),(max-width:700px) and (max-height:620px) and (hover:hover){
-  main{padding-top:10px!important;padding-bottom:12px!important;margin-top:0!important}
-  h1,.tabs,.task,main>.hint,.panel,.palbtn{display:none!important}
-  .dial{width:min(300px,64vh,80vw)!important}
-  .ctl{margin-top:10px}.row2{margin-top:8px}.row2 .sl{display:none!important}
-}
 @media (min-width:601px){body.palopen{padding-right:352px;transition:padding .3s}body.palopen .pal{top:16px;right:16px;transform:none!important}body.palopen .pal header{cursor:default}body.palopen .pal header span{display:none}}
 .palbtn{display:none}body.inapp .palbtn{display:block}
 @media (max-width:600px) and (hover:hover){.palbtn{padding:8px 13px;min-height:36px;font-size:12px;left:10px;bottom:10px}}
@@ -667,6 +660,10 @@ $('big').onclick=closeBig;
 $('tc3').onclick=celebrate3;$('tcf').onclick=celebrateBig;
 document.addEventListener('visibilitychange',()=>{if(tick){left=(endAt-Date.now())/1000;if(left<=0){left=0;done()}draw()}});
 draw();renderLog();
+// installed app: open at a comfortable default size
+try{if(matchMedia('(display-mode: standalone)').matches&&matchMedia('(hover: hover)').matches){
+  const H=Math.min(920,screen.availHeight-40),W=Math.min(600,screen.availWidth-40);
+  if(outerWidth<W-40||outerHeight<H-80){resizeTo(W,H);moveTo(Math.max(0,(screen.availWidth-W)/2),Math.max(0,(screen.availHeight-H)/2))}}}catch(e){}
 // mini floating timer (Document Picture-in-Picture: stays on top of other windows)
 var pip=null;
 function pipDraw(){if(!pip)return;const d=pip.document,cs=getComputedStyle(document.body);
@@ -682,9 +679,9 @@ function pipDraw(){if(!pip)return;const d=pip.document,cs=getComputedStyle(docum
 async function openMini(){
   if(pip){pip.close();return}
   if('documentPictureInPicture' in window){
-    try{pip=await documentPictureInPicture.requestWindow({width:230,height:250});}catch(e){pip=null}
+    try{pip=await documentPictureInPicture.requestWindow({width:240,height:240});}catch(e){pip=null}
   }
-  if(!pip){document.body.classList.toggle('minimode');try{if(matchMedia('(display-mode: standalone)').matches)window.resizeTo(340,460)}catch(e){}return}
+  if(!pip){document.body.classList.toggle('minimode');try{if(matchMedia('(display-mode: standalone)').matches)window.resizeTo(400,400)}catch(e){}return}
   const d=pip.document;d.title='Chiimodoro';
   d.head.innerHTML='<meta charset="utf-8"><style>'+
    ':root{--a:#e2412b;--d:#1d1715}*{box-sizing:border-box}html,body{margin:0;height:100%}'+
@@ -692,9 +689,9 @@ async function openMini(){
    'body::before{content:"";position:fixed;inset:0;background:var(--bgc,#fbf7f3);opacity:var(--dim,0);pointer-events:none}'+
    '.w{position:relative;padding:12px 14px 14px;border-radius:22px}body.img .w{background:color-mix(in srgb,var(--pc,#fff) var(--pa,30%),transparent);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);border:1px solid rgba(255,255,255,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 10px 26px -12px rgba(0,0,0,.35)}'+
    'body.img .r .c{text-shadow:0 1px 10px rgba(255,255,255,.6)}'+
-   '.w{display:grid;justify-items:center;gap:10px}.r{position:relative;width:150px;height:150px}.r svg{width:100%;height:100%;transform:rotate(-90deg)}'+
+   '.w{display:grid;justify-items:center;gap:8px}.r{position:relative;width:min(136px,52vmin);height:min(136px,52vmin)}.r svg{width:100%;height:100%;transform:rotate(-90deg)}'+
    '.r .bg{stroke:color-mix(in srgb,var(--a) 18%,transparent)}.r .fg{stroke:var(--a);transition:stroke-dashoffset .25s linear}'+
-   '.c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}#t{font-size:38px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1}'+
+   '.c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}#t{font-size:min(34px,13vmin);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1}'+
    '#m{font-size:11px;font-weight:600;opacity:.6;margin-top:4px}.b{display:flex;gap:8px}'+
    'button{font:inherit;font-size:13px;font-weight:700;border-radius:999px;border:1px solid rgba(0,0,0,.08);background:#fff;color:var(--d);padding:7px 14px;cursor:pointer;box-shadow:0 3px 8px -4px rgba(0,0,0,.3);transition:transform .2s}'+
    'button:hover{transform:translateY(-1px)}#g{min-width:84px}#g.on{background:var(--a);color:#fff;border-color:transparent;box-shadow:inset 0 2px 6px rgba(0,0,0,.25)}'+
