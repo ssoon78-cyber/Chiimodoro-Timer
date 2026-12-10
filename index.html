@@ -49,12 +49,7 @@ button,input{font:inherit;color:inherit}
 @keyframes bob{50%{transform:translateY(-8px) rotate(-2deg)}}
 .cover h2{margin:0;font-weight:800;font-size:min(clamp(44px,11vw,120px),15vh);line-height:.95;letter-spacing:-.02em}
 .cover p{margin:0;font-weight:500;font-size:clamp(14px,2vw,18px);letter-spacing:.02em;opacity:.9}
-.cover.img{background:#2a1a16 var(--cimg) center/cover no-repeat}
-.cvbg{display:none;position:absolute;inset:-40px;background:var(--cimg) center/cover no-repeat;filter:blur(28px) saturate(1.2) brightness(.92);pointer-events:none}
-.cover.img.fit{background:#2a1a16 var(--cimg) center/contain no-repeat}
-.cover.img.fit .cvbg{display:block;z-index:-1}
-.cover.img.fit{isolation:isolate}
-.cover.img.fit::after{content:"";position:absolute;inset:0;background:var(--cimg) center/contain no-repeat;pointer-events:none;z-index:-1}
+.cover.img{background:#2a1a16 var(--cimg) var(--cpos,center)/cover no-repeat}
 .cover.img::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 30%,rgba(0,0,0,.55));pointer-events:none}
 .cover.img .in,.cover.img .tap{position:relative}.cover.img svg{display:none}
 .cover.img h2,.cover.img p{text-shadow:0 2px 18px rgba(0,0,0,.4)}
@@ -62,7 +57,7 @@ button,input{font:inherit;color:inherit}
 .cover .tap{font-weight:600;font-size:14px;opacity:.85;padding-bottom:8px;animation:pulse 2.2s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.45}}
 </style>
-<button class="cover" id="cover" aria-label="Open the timer"><span class="cvbg" aria-hidden="true"></span>
+<button class="cover" id="cover" aria-label="Open the timer">
   <div class="in">
     <svg viewBox="0 0 200 200" aria-hidden="true">
       <defs><radialGradient id="tg" cx=".38" cy=".35" r=".75"><stop offset="0" stop-color="#ff7a5c"/><stop offset=".55" stop-color="#d9301b"/><stop offset="1" stop-color="#9e1c0c"/></radialGradient></defs>
@@ -423,8 +418,11 @@ body.minimode .dial{width:min(240px,60vh,80vw)}
       <label class="chk"><input type="checkbox" id="s_buddy"> Cursor buddy — follows your mouse</label>
       <div class="imgs">
         <h3>Images</h3>
-        <div class="irow"><span class="thumb" id="t_cover"></span><span class="nm">Cover image <select id="s_cfit" aria-label="Cover image fit" style="margin-left:6px;font-size:14px;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><option value="fit">Show whole image</option><option value="fill">Fill screen (crop)</option></select></span>
+        <div class="irow"><span class="thumb" id="t_cover"></span><span class="nm">Cover — desktop</span>
           <label class="ib">Upload<input type="file" accept="image/*" data-k="cover"></label><button class="ib rm" data-rm="cover">Remove</button></div>
+        <div class="irow"><span class="thumb" id="t_cover_m"></span><span class="nm">Cover — mobile</span>
+          <label class="ib">Upload<input type="file" accept="image/*" data-k="cover_m"></label><button class="ib rm" data-rm="cover_m">Remove</button></div>
+        <div class="srow"><span>Cover — keep which part</span><select id="s_cpos" aria-label="Which part of the cover picture to keep"><option value="center">Center</option><option value="left">Left side</option><option value="right">Right side</option><option value="top">Top</option><option value="bottom">Bottom</option></select></div>
         <div class="irow"><span class="thumb" id="t_bg"></span><span class="nm">Background — desktop</span>
           <label class="ib">Upload<input type="file" accept="image/*" data-k="bg"></label><button class="ib rm" data-rm="bg">Remove</button></div>
         <div class="irow"><span class="thumb" id="t_bg_m"></span><span class="nm">Background — mobile</span>
@@ -589,9 +587,11 @@ document.addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT')return;
   if(e.code==='Space'){e.preventDefault();$('go').click()}else if(e.key==='r'||e.key==='R')$('reset').click();else if(e.key==='s'||e.key==='S')$('skip').click()});
 // images: downscaled, stored in localStorage
-const IMG={cover:'pomo.img.cover',bg:'pomo.img.bg',bg_m:'pomo.img.bg_m',buddy:'pomo.img.buddy',buddy_short:'pomo.img.buddy_short',buddy_long:'pomo.img.buddy_long'};
+const IMG={cover:'pomo.img.cover',cover_m:'pomo.img.cover_m',bg:'pomo.img.bg',bg_m:'pomo.img.bg_m',buddy:'pomo.img.buddy',buddy_short:'pomo.img.buddy_short',buddy_long:'pomo.img.buddy_long'};
 const BIMG={focus:'',short:'',long:''};
 const BG={d:'',m:''},mq=matchMedia('(max-width: 700px)');
+const CV={d:'',m:''};
+function pickCover(){const tall=innerHeight>innerWidth*1.1,u=tall?(CV.m||CV.d):(CV.d||CV.m);cover.classList.toggle('img',!!u);cover.classList.remove('fit');cover.style.setProperty('--cimg',u?`url("${u}")`:'none')}
 function pickBg(){const u=mq.matches?(BG.m||BG.d):(BG.d||BG.m);document.body.classList.toggle('hasbg',!!u);$('bgl').style.setProperty('--bimg',u?`url("${u}")`:'none')}
 mq.addEventListener?mq.addEventListener('change',pickBg):mq.addListener(pickBg);let bShown='';
 function fitMarks(){const im=$('bimg'),b=$('buddy');
@@ -605,14 +605,14 @@ const BULB='<svg class="bulb" viewBox="0 0 28 32" width="24" height="27" aria-hi
 function buddySrc(){const u=BIMG[mode]||BIMG.focus||BIMG.short||BIMG.long;if(u!==bShown){bShown=u;if(u)$('bimg').src=u;else $('bimg').removeAttribute('src')}
   const md=$('mood');if(md.dataset.m!==mode){md.dataset.m=mode;md.innerHTML=mode==='focus'?BULB:mode==='short'?'♪':''}}
 function applyImgs(){
-  let c='',b='',bm='',u='',us='',ul='';try{const g=k=>localStorage.getItem(IMG[k])||'';c=g('cover');b=g('bg');bm=g('bg_m');u=g('buddy');us=g('buddy_short');ul=g('buddy_long')}catch(e){}
+  let c='',cm='',b='',bm='',u='',us='',ul='';try{const g=k=>localStorage.getItem(IMG[k])||'';c=g('cover');cm=g('cover_m');b=g('bg');bm=g('bg_m');u=g('buddy');us=g('buddy_short');ul=g('buddy_long')}catch(e){}
   BIMG.focus=u;BIMG.short=us;BIMG.long=ul;const any=u||us||ul;
   $('buddy').classList.toggle('custom',!!any);$('buddy').classList.toggle('solo',!!any&&!(us||ul));buddySrc();
   $('t_buddy').style.backgroundImage=u?`url("${u}")`:'';$('t_buddy_short').style.backgroundImage=us?`url("${us}")`:'';$('t_buddy_long').style.backgroundImage=ul?`url("${ul}")`:'';
-  cover.classList.toggle('img',!!c);cover.style.setProperty('--cimg',c?`url("${c}")`:'none');
+  CV.d=c;CV.m=cm;pickCover();
   BG.d=b;BG.m=bm;pickBg();
-  $('t_cover').style.backgroundImage=c?`url("${c}")`:'';$('t_bg').style.backgroundImage=b?`url("${b}")`:'';$('t_bg_m').style.backgroundImage=bm?`url("${bm}")`:'';
-  const has={cover:c,bg:b,bg_m:bm,buddy:u,buddy_short:us,buddy_long:ul};
+  $('t_cover').style.backgroundImage=c?`url("${c}")`:'';$('t_cover_m').style.backgroundImage=cm?`url("${cm}")`:'';$('t_bg').style.backgroundImage=b?`url("${b}")`:'';$('t_bg_m').style.backgroundImage=bm?`url("${bm}")`:'';
+  const has={cover:c,cover_m:cm,bg:b,bg_m:bm,buddy:u,buddy_short:us,buddy_long:ul};
   document.querySelectorAll('[data-rm]').forEach(x=>x.disabled=!has[x.dataset.rm]);
 }
 function shrink(file,max){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
@@ -632,8 +632,10 @@ document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{try{localStorag
 if(cfg.dim==null)cfg.dim=35;$('s_dim').value=cfg.dim;document.body.style.setProperty('--dim',cfg.dim/100);
 $('s_dim').oninput=e=>{cfg.dim=+e.target.value;document.body.style.setProperty('--dim',cfg.dim/100);store.set('pomo.cfg.v2',cfg)};
 applyImgs();
-if(!cfg.cfit)cfg.cfit='fit';$('s_cfit').value=cfg.cfit;cover.classList.toggle('fit',cfg.cfit==='fit');
-$('s_cfit').onchange=e=>{cfg.cfit=e.target.value;store.set('pomo.cfg.v2',cfg);cover.classList.toggle('fit',cfg.cfit==='fit')};
+const POS={center:'center',left:'left center',right:'right center',top:'center top',bottom:'center bottom'};
+cfg.cpos=cfg.cpos||'center';$('s_cpos').value=cfg.cpos;cover.style.setProperty('--cpos',POS[cfg.cpos]);
+$('s_cpos').onchange=e=>{cfg.cpos=e.target.value;store.set('pomo.cfg.v2',cfg);cover.style.setProperty('--cpos',POS[cfg.cpos])};
+addEventListener('resize',pickCover);
 // colors
 const CDEF={ring:'#e2412b',digit:'#1d1715',panel:'#ffffff',text:'#1d1715',acc:'#e2412b',btxt:'#ffffff',sbtn:'#ffffff',mark:'#b0301f'};
 const CK=Object.keys(CDEF);
