@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chiimodoro Timer</title>
 <meta name="claude:search" content="Chiimodoro Timer, a pomodoro focus timer that opens on a full-screen tomato-red intro cover; tapping it reveals a large progress-ring clock with start, pause, reset and skip controls. It cycles focus, short break and long break sessions continuously, with a toggle to pause between sessions, adjustable durations, a task label, a log of today's finished sessions, and settings to upload your own cover image and timer background with a dim slider. A small original tomato character follows the mouse cursor and changes expression with the mode. Also known as a focus timer, tomato timer or work-break timer.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -10,6 +10,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Chiimodoro">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -50,6 +51,7 @@ button,input{font:inherit;color:inherit}
 .cover h2{margin:0;font-weight:800;font-size:min(clamp(44px,11vw,120px),15vh);line-height:.95;letter-spacing:-.02em}
 .cover p{margin:0;font-weight:500;font-size:clamp(14px,2vw,18px);letter-spacing:.02em;opacity:.9}
 .cover.img{background:#2a1a16 var(--cimg) var(--cpos,center)/cover no-repeat}
+.cover.img.ext{background:#2a1a16 var(--cext) center/cover no-repeat}
 .cover.img::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 30%,rgba(0,0,0,.55));pointer-events:none}
 .cover.img .in,.cover.img .tap{position:relative}.cover.img svg{display:none}
 .cover.img h2,.cover.img p{text-shadow:0 2px 18px rgba(0,0,0,.4)}
@@ -197,11 +199,11 @@ body.solid .ctl .go.running{background:var(--acc)!important}
 .buddy.idle .nod{animation:nod 1.8s ease-in-out infinite}
 @keyframes squish{0%,100%{transform:scale(1,1) rotate(0)}12%{transform:scale(1.1,.88) rotate(-2deg)}26%{transform:scale(.92,1.09) rotate(2.5deg)}40%{transform:scale(1.05,.95) rotate(-1.5deg)}54%{transform:scale(.98,1.03) rotate(1deg)}68%{transform:scale(1.01,.99)}}
 @keyframes nod{0%,100%{transform:rotate(0)}30%{transform:rotate(24deg) translateY(4px)}42%{transform:rotate(18deg) translateY(4px)}50%{transform:rotate(26deg) translateY(5px)}68%{transform:rotate(0)}}
-.zzh{position:absolute;right:calc(var(--mr,12%) - 6px);top:calc(var(--mt,14%) - 13px);font:800 16px var(--f);color:var(--mark,var(--ink));opacity:0;transition:opacity .4s;-webkit-text-stroke:3px #fff;paint-order:stroke fill}
+.zzh{position:absolute;right:calc(var(--mr,12%) - 6px);top:calc(var(--mt,14%) - 13px);font:800 16px var(--f);color:var(--mark,var(--ink));opacity:0;transition:opacity .4s;text-shadow:1px 0 0 #fff,-1px 0 0 #fff,0 1px 0 #fff,0 -1px 0 #fff,1px 1px 0 #fff,-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff,0 0 4px rgba(255,255,255,.9)}
 .zzh small{font-size:11px;margin-left:1px;position:relative;top:-8px}
 .buddy.idle .zzh,.buddy[data-m=long] .zzh{opacity:1;animation:zfloat 2s ease-in-out infinite}
 @keyframes zfloat{0%,100%{translate:0 0;opacity:.6}50%{translate:5px -8px;opacity:1}}
-.mood{position:absolute;right:calc(var(--mr,12%) - 2px);top:calc(var(--mt,14%) - 12px);font:900 17px var(--f);color:var(--mark,color-mix(in srgb,var(--acc) 75%,#000));opacity:0;transition:opacity .3s;-webkit-text-stroke:3px #fff;paint-order:stroke fill}
+.mood{position:absolute;right:calc(var(--mr,12%) - 2px);top:calc(var(--mt,14%) - 12px);font:900 17px var(--f);color:var(--mark,color-mix(in srgb,var(--acc) 75%,#000));opacity:0;transition:opacity .3s;text-shadow:1px 0 0 #fff,-1px 0 0 #fff,0 1px 0 #fff,0 -1px 0 #fff,1px 1px 0 #fff,-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff,0 0 4px rgba(255,255,255,.9)}
 .buddy.custom.solo[data-m=focus] .mood,.buddy.custom.solo[data-m=short] .mood{opacity:1}
 .buddy.idle .mood{opacity:0!important}
 .mood[data-m=focus]{top:calc(var(--mt,14%) - 22px);right:calc(var(--mr,12%) - 10px)}
@@ -358,6 +360,22 @@ summary{cursor:pointer;font-weight:600;padding:14px 0;min-height:44px}
 .palbtn{position:fixed;left:16px;bottom:16px;z-index:24;border:0;border-radius:999px;padding:12px 18px;min-height:48px;font-weight:700;font-size:14px;cursor:pointer;background:var(--ink);color:var(--bg);box-shadow:0 8px 24px -8px rgba(0,0,0,.45)}
 .pal{position:fixed;right:16px;top:16px;z-index:25;width:min(320px,calc(100vw - 24px));max-height:calc(100svh - 32px);overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 50px -12px rgba(0,0,0,.4);padding:0 16px 14px;display:none}
 .pal.open{display:block}
+/* phones: no big glass card — the background shows edge to edge; only small glass pieces float on it */
+@media (max-width:600px),(hover:none){
+  body.hasbg main,body.haspanel main{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border:0!important}
+  body.hasbg .dial::before,body.haspanel .dial::before{content:"";position:absolute;inset:7%;border-radius:50%;background:color-mix(in srgb,var(--panel,var(--card)) 28%,transparent);-webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+  body.hasbg .dial svg,body.hasbg .read{position:relative;z-index:1}body.hasbg .read{position:absolute}
+  body.hasbg h1,body.hasbg .task,body.hasbg .dial .sub,body.hasbg .dial .time{text-shadow:0 1px 1px color-mix(in srgb,var(--bg) 60%,transparent),0 0 14px color-mix(in srgb,var(--bg) 75%,transparent)}
+  body.hasbg .task{background:color-mix(in srgb,var(--panel,var(--card)) 22%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:14px;border-bottom-color:transparent}
+  body.hasbg h1 button{background:color-mix(in srgb,var(--panel,var(--card)) 25%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:999px;padding:6px 14px}
+}
+@supports (padding:env(safe-area-inset-top)){
+  main{padding-top:calc(clamp(20px,4vw,48px) + env(safe-area-inset-top))}
+  body.inapp .palbtn{top:calc(10px + env(safe-area-inset-top))!important}
+  .cover{padding-top:max(5vw,24px,env(safe-area-inset-top));padding-bottom:max(5vw,24px,env(safe-area-inset-bottom))}
+  .pal{bottom:max(8px,env(safe-area-inset-bottom))}
+}
+@media (max-width:600px){@supports (padding:env(safe-area-inset-top)){main{padding-top:calc(14px + env(safe-area-inset-top))!important}}}
 main{position:relative}
 body.minimode h1,body.minimode .tabs,body.minimode .task,body.minimode main>.hint,body.minimode .row2 .sl,body.minimode .panel,body.minimode .palbtn{display:none!important}
 body.minimode .dial{width:min(240px,60vh,80vw)}
@@ -671,9 +689,22 @@ function subjectOf(u,cb){if(FOC[u])return cb(FOC[u]);const im=new Image();im.onl
   const N=64,cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d');x.drawImage(im,0,0,N,N);const d=x.getImageData(0,0,N,N).data;
   let br=0,bg=0,bb=0,n=0;for(let i=0;i<N;i++)for(const [px,py] of [[i,0],[i,N-1],[0,i],[N-1,i]]){const k=(py*N+px)*4;br+=d[k];bg+=d[k+1];bb+=d[k+2];n++}br/=n;bg/=n;bb/=n;
   let sx=0,sy=0,sw=0;for(let y=0;y<N;y++)for(let X=0;X<N;X++){const k=(y*N+X)*4,dist=Math.hypot(d[k]-br,d[k+1]-bg,d[k+2]-bb);if(dist>45){const w=dist;sx+=X*w;sy+=y*w;sw+=w}}
-  FOC[u]={w:im.naturalWidth,h:im.naturalHeight,fx:sw?(sx/sw+.5)/N:.5,fy:sw?(sy/sw+.5)/N:.5}}catch(e){FOC[u]={w:im.naturalWidth,h:im.naturalHeight,fx:.5,fy:.5}}cb(FOC[u])};im.src=u}
+  const row=y=>{let r=0,g=0,b=0;for(let X=0;X<N;X++){const k=(y*N+X)*4;r+=d[k];g+=d[k+1];b+=d[k+2]}return `rgb(${r/N|0},${g/N|0},${b/N|0})`};
+  FOC[u]={w:im.naturalWidth,h:im.naturalHeight,fx:sw?(sx/sw+.5)/N:.5,fy:sw?(sy/sw+.5)/N:.5,edge:row(0),edge2:row(N-1)}}catch(e){FOC[u]={w:im.naturalWidth,h:im.naturalHeight,fx:.5,fy:.5}}cb(FOC[u])};im.src=u}
+// tall screen + wide picture: show the whole picture and stretch its own top/bottom rows to fill (seamless on plain backgrounds)
+const EXT={};
+function extendCover(u,f,W,H){const key=u.length+'|'+W+'x'+H;const apply=url=>{cover.classList.add('ext');cover.style.setProperty('--cext',`url("${url}")`)};
+  if(EXT[key])return apply(EXT[key]);const im=new Image();im.onload=()=>{try{
+    const cw=Math.min(1200,im.naturalWidth),ch=Math.round(cw*H/W),ih=Math.round(cw*im.naturalHeight/im.naturalWidth),top=Math.round((ch-ih)*.36);
+    const c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d');
+    x.drawImage(im,0,top,cw,ih);
+    x.drawImage(im,0,0,im.naturalWidth,1,0,0,cw,top+1);
+    x.drawImage(im,0,im.naturalHeight-1,im.naturalWidth,1,0,top+ih-1,cw,ch-top-ih+1);
+    EXT[key]=c.toDataURL('image/jpeg',.88);apply(EXT[key])}catch(e){}};im.src=u}
 function pickCover(){const tall=innerHeight>innerWidth*1.1,u=tall?(CV.m||CV.d):(CV.d||CV.m),t=!u&&themeBg();cover.classList.toggle('img',!!u);cover.classList.toggle('timg',!!t);cover.style.setProperty('--cimg',u?`url("${u}")`:t?`url("${t}")`:'none');
-  if(!u)return;subjectOf(u,f=>{const W=innerWidth,H=innerHeight,sc=Math.max(W/f.w,H/f.h),dw=f.w*sc,dh=f.h*sc;
+  cover.classList.remove('ext');if(!u)return;subjectOf(u,f=>{const W=innerWidth,H=innerHeight,crop=Math.max((f.w/f.h)/(W/H),(W/H)/(f.w/f.h));
+    if(crop>1.5&&f.edge){extendCover(u,f,W,H);return}
+    const sc=Math.max(W/f.w,H/f.h),dw=f.w*sc,dh=f.h*sc;
     const ox=Math.min(0,Math.max(W-dw,W/2-f.fx*dw)),oy=Math.min(0,Math.max(H-dh,H*.42-f.fy*dh));cover.style.setProperty('--cpos',`${Math.round(ox)}px ${Math.round(oy)}px`)})}
 function pickBg(){const own=mq.matches?(BG.m||BG.d):(BG.d||BG.m),themeOn=(tSnap||cfg.tbgOn)&&THEMES[cfg.theme],u=themeOn?themeBg():(own||themeBg());window._curBg=u||'';document.body.classList.toggle('hasbg',!!u);$('bgl').style.setProperty('--bimg',u?`url("${u}")`:'none');if(typeof pipDraw==='function')try{pipDraw()}catch(e){}}
 mq.addEventListener?mq.addEventListener('change',pickBg):mq.addListener(pickBg);let bShown='';
@@ -769,16 +800,16 @@ if(cfg.big==null)cfg.big=false;$('s_big').checked=cfg.big;bd.classList.toggle('b
 $('s_big').onchange=e=>{cfg.big=e.target.checked;store.set('pomo.cfg.v2',cfg);bd.classList.toggle('big',cfg.big)};
 const rm=false; // buddy & confetti always animate (asked for)
 let tx=-100,ty=-100,bx=-100,by=-100,seen=false,lastMove=0,rafB=null;
-if(cfg.buddy==null)cfg.buddy=true;$('s_buddy').checked=cfg.buddy;
+if(cfg.buddy==null)cfg.buddy=true;
+if(matchMedia('(hover: none)').matches&&cfg.buddyWV!==1){cfg.buddy=true;cfg.buddyWV=1;store.set('pomo.cfg.v2',cfg)}
+$('s_buddy').checked=cfg.buddy;
 let nextPick=0;
-function wanderTarget(W,H,x,y){const a=Math.random()*Math.PI*2,d=50+Math.random()*120;
-  let nx=(x==null?W/2:x)+Math.cos(a)*d,ny=(y==null?H*.7:y)+Math.sin(a)*d*.6;
-  return [Math.min(Math.max(nx,44),W-44),Math.min(Math.max(ny,96),H-40)]}
+function wanderTarget(W,H){return [44+Math.random()*Math.max(10,W-88),96+Math.random()*Math.max(10,H-136)]}
 function buddyLoop(){
   let dx=tx-bx,dy=ty-by,sp=Math.hypot(dx,dy),moving;
   if(touch){const now=Date.now();
-    if(sp<2&&now>nextPick){if(Math.random()<.35)nextPick=now+5000+Math.random()*8000;else{[tx,ty]=wanderTarget(innerWidth,innerHeight,bx,by);nextPick=now+1800+Math.random()*3500}}
-    dx=tx-bx;dy=ty-by;sp=Math.hypot(dx,dy);moving=sp>1;if(moving){const st=Math.min(sp,.5);bx+=dx/sp*st;by+=dy/sp*st;lastMove=now}
+    if(sp<2&&now>nextPick){if(Math.random()<.35)nextPick=now+5000+Math.random()*8000;else{[tx,ty]=wanderTarget(innerWidth,innerHeight);nextPick=now+1800+Math.random()*3500}}
+    dx=tx-bx;dy=ty-by;sp=Math.hypot(dx,dy);moving=sp>1;if(moving){const st=Math.min(sp,.7);bx+=dx/sp*st;by+=dy/sp*st;lastMove=now}
   }else{bx+=dx*.07;by+=dy*.07;moving=sp>4}
   bd.style.transform=`translate(${bx-29}px,${by-50}px)`;
   bsv.style.transform=`rotate(${touch?(moving?Math.sign(dx)*10:0):Math.max(-28,Math.min(28,dx*.35))}deg)`;
@@ -865,7 +896,7 @@ function pipBuddy(){if(!pip)return;const d=pip.document;let el=d.getElementById(
   let x=pip.innerWidth*.75,y=pip.innerHeight*.8,X=x,Y=y,next=0,last=Date.now();
   const tick=()=>{if(!pip||!el.isConnected)return;const now=Date.now(),W=pip.innerWidth,H=pip.innerHeight;
     x=Math.min(Math.max(x,20),W-20);y=Math.min(Math.max(y,36),H-4);X=Math.min(Math.max(X,20),W-20);Y=Math.min(Math.max(Y,36),H-4);
-    if(Math.hypot(X-x,Y-y)<2&&now>next){if(Math.random()<.35)next=now+5000+Math.random()*8000;else{const a=Math.random()*Math.PI*2,dd=25+Math.random()*60;X=Math.min(Math.max(x+Math.cos(a)*dd,20),W-20);Y=Math.min(Math.max(y+Math.sin(a)*dd*.6,36),H-4);next=now+1800+Math.random()*3500}}
+    if(Math.hypot(X-x,Y-y)<2&&now>next){if(Math.random()<.35)next=now+5000+Math.random()*8000;else{X=20+Math.random()*Math.max(4,W-40);Y=40+Math.random()*Math.max(4,H-44);next=now+1800+Math.random()*3500}}
     const dx=X-x,dy=Y-y,sp=Math.hypot(dx,dy),mv=sp>1;if(mv){const s=Math.min(sp,.3);x+=dx/sp*s;y+=dy/sp*s;last=now}
     el.className='buddy on wander'+(bd.classList.contains('custom')?' custom':'')+(bd.classList.contains('solo')?' solo':'')+(bd.classList.contains('clap')?' clap':'')+(!mv&&now-last>3000?' idle':'');
     el.dataset.m=mode;if(im&&bi.src&&im.src!==bi.src)im.src=bi.src;
