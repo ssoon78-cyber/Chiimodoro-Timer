@@ -50,6 +50,11 @@ button,input{font:inherit;color:inherit}
 .cover h2{margin:0;font-weight:800;font-size:min(clamp(44px,11vw,120px),15vh);line-height:.95;letter-spacing:-.02em}
 .cover p{margin:0;font-weight:500;font-size:clamp(14px,2vw,18px);letter-spacing:.02em;opacity:.9}
 .cover.img{background:#2a1a16 var(--cimg) center/cover no-repeat}
+.cvbg{display:none;position:absolute;inset:-40px;background:var(--cimg) center/cover no-repeat;filter:blur(28px) saturate(1.2) brightness(.92);pointer-events:none}
+.cover.img.fit{background:#2a1a16 var(--cimg) center/contain no-repeat}
+.cover.img.fit .cvbg{display:block;z-index:-1}
+.cover.img.fit{isolation:isolate}
+.cover.img.fit::after{content:"";position:absolute;inset:0;background:var(--cimg) center/contain no-repeat;pointer-events:none;z-index:-1}
 .cover.img::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 30%,rgba(0,0,0,.55));pointer-events:none}
 .cover.img .in,.cover.img .tap{position:relative}.cover.img svg{display:none}
 .cover.img h2,.cover.img p{text-shadow:0 2px 18px rgba(0,0,0,.4)}
@@ -57,7 +62,7 @@ button,input{font:inherit;color:inherit}
 .cover .tap{font-weight:600;font-size:14px;opacity:.85;padding-bottom:8px;animation:pulse 2.2s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.45}}
 </style>
-<button class="cover" id="cover" aria-label="Open the timer">
+<button class="cover" id="cover" aria-label="Open the timer"><span class="cvbg" aria-hidden="true"></span>
   <div class="in">
     <svg viewBox="0 0 200 200" aria-hidden="true">
       <defs><radialGradient id="tg" cx=".38" cy=".35" r=".75"><stop offset="0" stop-color="#ff7a5c"/><stop offset=".55" stop-color="#d9301b"/><stop offset="1" stop-color="#9e1c0c"/></radialGradient></defs>
@@ -418,7 +423,7 @@ body.minimode .dial{width:min(240px,60vh,80vw)}
       <label class="chk"><input type="checkbox" id="s_buddy"> Cursor buddy — follows your mouse</label>
       <div class="imgs">
         <h3>Images</h3>
-        <div class="irow"><span class="thumb" id="t_cover"></span><span class="nm">Cover image</span>
+        <div class="irow"><span class="thumb" id="t_cover"></span><span class="nm">Cover image <select id="s_cfit" aria-label="Cover image fit" style="margin-left:6px;font-size:14px;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><option value="fit">Show whole image</option><option value="fill">Fill screen (crop)</option></select></span>
           <label class="ib">Upload<input type="file" accept="image/*" data-k="cover"></label><button class="ib rm" data-rm="cover">Remove</button></div>
         <div class="irow"><span class="thumb" id="t_bg"></span><span class="nm">Background — desktop</span>
           <label class="ib">Upload<input type="file" accept="image/*" data-k="bg"></label><button class="ib rm" data-rm="bg">Remove</button></div>
@@ -627,6 +632,8 @@ document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{try{localStorag
 if(cfg.dim==null)cfg.dim=35;$('s_dim').value=cfg.dim;document.body.style.setProperty('--dim',cfg.dim/100);
 $('s_dim').oninput=e=>{cfg.dim=+e.target.value;document.body.style.setProperty('--dim',cfg.dim/100);store.set('pomo.cfg.v2',cfg)};
 applyImgs();
+if(!cfg.cfit)cfg.cfit='fit';$('s_cfit').value=cfg.cfit;cover.classList.toggle('fit',cfg.cfit==='fit');
+$('s_cfit').onchange=e=>{cfg.cfit=e.target.value;store.set('pomo.cfg.v2',cfg);cover.classList.toggle('fit',cfg.cfit==='fit')};
 // colors
 const CDEF={ring:'#e2412b',digit:'#1d1715',panel:'#ffffff',text:'#1d1715',acc:'#e2412b',btxt:'#ffffff',sbtn:'#ffffff',mark:'#b0301f'};
 const CK=Object.keys(CDEF);
@@ -750,11 +757,11 @@ $('tc3').onclick=celebrate3;
 }$('tcf').onclick=celebrateBig;
 document.addEventListener('visibilitychange',()=>{if(tick){left=(endAt-Date.now())/1000;if(left<=0){left=0;done()}draw()}});
 draw();renderLog();
-// installed app: open the window to show the whole timer panel plus the top of the Today card (hints there's more below)
+// installed app: open a wide window (background shows on both sides) tall enough for the whole panel plus the top of the Today card
 function fitWindow(){try{
   if(!(matchMedia('(display-mode: standalone)').matches&&matchMedia('(hover: hover)').matches))return;
   const m=document.querySelector('main').getBoundingClientRect(),fx=outerWidth-innerWidth,fy=outerHeight-innerHeight;
-  const W=Math.min(Math.round(m.width+64)+fx,screen.availWidth-20),lg=document.querySelector('.log').getBoundingClientRect(),H=Math.min(Math.round(lg.top+scrollY+64)+fy,screen.availHeight-20);
+  const lg=document.querySelector('.log').getBoundingClientRect(),ih=Math.round(lg.top+scrollY+64),H=Math.min(ih+fy,screen.availHeight-20),W=Math.min(Math.max(Math.round(ih*1.65),Math.round(m.width+200))+fx,screen.availWidth-20);
   if(Math.abs(outerWidth-W)>30||Math.abs(outerHeight-H)>30){resizeTo(W,H);moveTo(Math.max(0,(screen.availWidth-W)/2),Math.max(0,(screen.availHeight-H)/2))}}catch(e){}}
 (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>requestAnimationFrame(()=>requestAnimationFrame(fitWindow)));
 // mini floating timer (Document Picture-in-Picture: stays on top of other windows)
