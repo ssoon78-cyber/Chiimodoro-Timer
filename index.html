@@ -84,7 +84,23 @@ h1 button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;pad
 .ctl button{border:1px solid var(--line);background:var(--sbtn,var(--card));border-radius:999px;min-width:52px;height:52px;cursor:pointer;font-weight:600;padding:0 16px}
 .ctl .go{background:var(--acc);border-color:var(--acc);color:var(--btxt,#fff);min-width:150px;height:60px;font-size:18px;font-weight:700;box-shadow:0 8px 22px -10px var(--acc)}
 .loop{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer;font-size:14px;font-weight:500;color:var(--mute)}
-.loop[aria-pressed=true]{background:var(--accs);border-color:transparent;color:var(--acc);font-weight:600}
+.loop[aria-pressed=true]{font-weight:600}
+.ctl button svg{display:block;margin:auto}
+.ctl button:not(.go){width:52px;min-width:52px;padding:0}
+@media (max-width:600px){.ctl button:not(.go){width:48px;min-width:48px}}
+/* liquid-glass buttons */
+.ctl button,.loop,.tabs{position:relative;-webkit-backdrop-filter:blur(14px) saturate(1.7);backdrop-filter:blur(14px) saturate(1.7);border:1px solid rgba(255,255,255,.6);transition:transform .15s,box-shadow .2s,background .3s}
+.ctl button:not(.go){color:var(--ink);background:linear-gradient(180deg,color-mix(in srgb,var(--sbtn,#fff) 62%,rgba(255,255,255,.5)) 0%,color-mix(in srgb,var(--sbtn,#fff) 30%,transparent) 100%);
+  box-shadow:inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 -2px 4px rgba(0,0,0,.07),0 8px 20px -8px rgba(0,0,0,.28)}
+.ctl .go{border-color:color-mix(in srgb,var(--acc) 45%,#fff);background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 62%,#fff) 0%,var(--acc) 52%,color-mix(in srgb,var(--acc) 88%,#000) 100%);
+  box-shadow:inset 0 1.5px 1px rgba(255,255,255,.75),inset 0 -3px 6px rgba(0,0,0,.16),0 12px 26px -10px var(--acc);text-shadow:0 1px 2px rgba(0,0,0,.18);overflow:hidden}
+.ctl .go::before,.ctl button:not(.go)::before,.loop::before{content:"";position:absolute;left:12%;right:12%;top:3px;height:42%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0));pointer-events:none}
+.loop{color:color-mix(in srgb,var(--acc) 65%,var(--ink));background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.16));box-shadow:inset 0 1.5px 1px rgba(255,255,255,.9),inset 0 -1px 3px rgba(0,0,0,.06),0 6px 16px -8px rgba(0,0,0,.22)}
+.loop[aria-pressed=true]{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 22%,rgba(255,255,255,.7)),color-mix(in srgb,var(--acc) 14%,rgba(255,255,255,.2)));border-color:rgba(255,255,255,.6)}
+.tabs{background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.18));box-shadow:inset 0 1.5px 1px rgba(255,255,255,.9),0 6px 18px -10px rgba(0,0,0,.25)}
+.tabs button[aria-pressed=true]{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 62%,#fff),var(--acc) 55%,color-mix(in srgb,var(--acc) 88%,#000));box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 -2px 4px rgba(0,0,0,.15),0 4px 12px -6px var(--acc)}
+.ctl button:active,.loop:active,.tabs button:active{transform:scale(.95)}
+:root[data-theme=dark] .ctl button:not(.go),:root[data-theme=dark] .loop,:root[data-theme=dark] .tabs{border-color:rgba(255,255,255,.18)}
 .hint{text-align:center;color:var(--mute);font-size:13px;margin-top:12px}
 </style>
 <style>
@@ -166,9 +182,9 @@ h1 button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;pad
   </div>
   <input class="task" id="task" placeholder="What are you working on?" maxlength="60">
   <div class="ctl">
-    <button id="reset" title="Reset (R)" aria-label="Reset">↺</button>
+    <button id="reset" title="Reset (R)" aria-label="Reset"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.3-5.4"/><path d="M4 4.5v4.2h4.2"/></svg></button>
     <button id="go" class="go">Start</button>
-    <button id="skip" title="Skip (S)" aria-label="Skip to next session">⏭</button>
+    <button id="skip" title="Skip (S)" aria-label="Skip to next session"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M4 6.2v11.6c0 .8.9 1.3 1.6.8l7.6-5.8a1 1 0 0 0 0-1.6L5.6 5.4C4.9 4.9 4 5.4 4 6.2z"/><rect x="15.5" y="5" width="3.2" height="14" rx="1.2"/></svg></button>
   </div>
   <div style="text-align:center;margin-top:16px"><button id="loop" class="loop"></button></div>
   <p class="hint">Space start / pause · R reset · S skip</p>
