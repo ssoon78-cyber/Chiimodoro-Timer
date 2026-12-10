@@ -402,7 +402,7 @@ body.minimode .dial{width:min(240px,60vh,80vw)}
 <aside class="pal" id="pal" aria-label="Color palette">
   <header id="palh"><b>Customize</b><span></span><button class="x" id="palx" aria-label="Close palette">×</button></header>
   <div class="body">
-<div class="thm"><span class="tlab">Theme</span><div class="tgrid" id="tgrid"></div><div class="tbar" id="tbar" hidden><span id="tmsg">Previewing</span><button class="ib" type="button" id="tcancel">Cancel</button><button class="ib on" type="button" id="tsave">Save</button></div><p class="hint" style="text-align:left;margin:0">Pick a look, then fine-tune anything below. Your own background image (if uploaded) stays on top.</p></div>
+<div class="thm"><span class="tlab">Theme</span><div class="tgrid" id="tgrid"></div><div class="tbar" id="tbar" hidden><span id="tmsg">Previewing</span><button class="ib" type="button" id="tcancel">Cancel</button><button class="ib on" type="button" id="tsave">Save</button></div><p class="hint" style="text-align:left;margin:0">Tap a theme to preview it, background included. Nothing changes until you press Save. Your uploaded images are kept — upload a background again to switch back to it.</p></div>
 <label class="tin">Timer title<input id="t_title" maxlength="40" placeholder="Chiimodoro Timer"></label>
 <label class="tin">Cover title<input id="t_cover" maxlength="24" placeholder="Chiimodoro"></label>
 <div class="crow"><span class="nm">Timer numbers</span><input type="color" id="c_digit" aria-label="Timer numbers color"><button class="ib rm" data-cr="digit">Reset</button></div>
@@ -647,7 +647,7 @@ function themeRefresh(){applyScheme();try{$('s_dim').value=cfg.dim??35;document.
 function previewTheme(id){const t=THEMES[id];if(!t)return;if(!tSnap)tSnap=JSON.stringify(cfg);
   cfg.theme=id;Object.entries(t.set).forEach(([k,v])=>{if(v===null)delete cfg[k];else cfg[k]=v});themeRefresh();
   $('tbar').hidden=false;$('tmsg').textContent='Previewing '+t.name+' — not saved yet'}
-function saveTheme(){if(!tSnap)return;tSnap=null;store.set('pomo.cfg.v2',cfg);$('tbar').hidden=true}
+function saveTheme(){if(!tSnap)return;tSnap=null;cfg.tbgOn=true;store.set('pomo.cfg.v2',cfg);$('tbar').hidden=true;pickBg()}
 function cancelTheme(){if(!tSnap)return;const o=JSON.parse(tSnap);tSnap=null;Object.keys(cfg).forEach(k=>delete cfg[k]);Object.assign(cfg,o);$('tbar').hidden=true;themeRefresh()}
 function setTheme(id){const t=THEMES[id];if(!t)return;cfg.theme=id;Object.entries(t.set).forEach(([k,v])=>{if(v===null)delete cfg[k];else cfg[k]=v});
   store.set('pomo.cfg.v2',cfg);applyScheme();
@@ -669,7 +669,7 @@ function subjectOf(u,cb){if(FOC[u])return cb(FOC[u]);const im=new Image();im.onl
 function pickCover(){const tall=innerHeight>innerWidth*1.1,u=tall?(CV.m||CV.d):(CV.d||CV.m),t=!u&&themeBg();cover.classList.toggle('img',!!u);cover.classList.toggle('timg',!!t);cover.style.setProperty('--cimg',u?`url("${u}")`:t?`url("${t}")`:'none');
   if(!u)return;subjectOf(u,f=>{const W=innerWidth,H=innerHeight,sc=Math.max(W/f.w,H/f.h),dw=f.w*sc,dh=f.h*sc;
     const ox=Math.min(0,Math.max(W-dw,W/2-f.fx*dw)),oy=Math.min(0,Math.max(H-dh,H*.42-f.fy*dh));cover.style.setProperty('--cpos',`${Math.round(ox)}px ${Math.round(oy)}px`)})}
-function pickBg(){const u=(mq.matches?(BG.m||BG.d):(BG.d||BG.m))||themeBg();document.body.classList.toggle('hasbg',!!u);$('bgl').style.setProperty('--bimg',u?`url("${u}")`:'none')}
+function pickBg(){const own=mq.matches?(BG.m||BG.d):(BG.d||BG.m),themeOn=(tSnap||cfg.tbgOn)&&THEMES[cfg.theme],u=themeOn?themeBg():(own||themeBg());window._curBg=u||'';document.body.classList.toggle('hasbg',!!u);$('bgl').style.setProperty('--bimg',u?`url("${u}")`:'none');if(typeof pipDraw==='function')try{pipDraw()}catch(e){}}
 mq.addEventListener?mq.addEventListener('change',pickBg):mq.addListener(pickBg);let bShown='';
 function fitMarks(){const im=$('bimg'),b=$('buddy');
   if(!b.classList.contains('custom')||!im.naturalWidth){b.style.removeProperty('--mt');b.style.removeProperty('--mr');return}
@@ -703,7 +703,7 @@ function shrinkPng(file,max){return new Promise((res,rej)=>{const u=URL.createOb
   im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
 document.querySelectorAll('.ib input[type=file]').forEach(inp=>inp.onchange=async()=>{
   const f=inp.files[0];inp.value='';if(!f)return;$('ierr').textContent='';
-  try{const k=inp.dataset.k,d=k.startsWith('buddy')?await shrinkPng(f,240):await shrink(f,1800);localStorage.setItem(IMG[inp.dataset.k],d);applyImgs()}
+  try{const k=inp.dataset.k,d=k.startsWith('buddy')?await shrinkPng(f,240):await shrink(f,1800);localStorage.setItem(IMG[inp.dataset.k],d);if(k==='bg'||k==='bg_m'){cfg.tbgOn=false;store.set('pomo.cfg.v2',cfg)}applyImgs()}
   catch(e){$('ierr').textContent='Couldn’t save that image. Try a smaller file.'}});
 document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{try{localStorage.removeItem(IMG[b.dataset.rm])}catch(e){}applyImgs()});
 if(cfg.dim==null)cfg.dim=35;$('s_dim').value=cfg.dim;document.body.style.setProperty('--dim',cfg.dim/100);
@@ -858,7 +858,7 @@ function pipDraw(){if(!pip)return;const d=pip.document,cs=getComputedStyle(docum
   d.documentElement.style.setProperty('--a',acc);d.documentElement.style.setProperty('--d',cs.getPropertyValue('--digit').trim()||cs.getPropertyValue('--ink').trim()||'#1d1715');
   d.getElementById('p').style.strokeDashoffset=2*Math.PI*44*(1-left/total);
   const g=d.getElementById('g');g.textContent=tick?'Pause':(left<total?'Resume':'Start');g.classList.toggle('on',!!tick);
-  const u=(pip.innerHeight>pip.innerWidth*1.15?(BG.m||BG.d):(BG.d||BG.m))||'';
+  const u=window._curBg||'';
   if(pip._bg!==u){pip._bg=u;d.body.style.backgroundImage=u?`url("${u}")`:'none';d.body.classList.toggle('img',!!u)}
   const ds=d.documentElement.style;ds.setProperty('--dim',(cfg.dim||0)/100);ds.setProperty('--bgc',cs.getPropertyValue('--bg').trim()||'#fbf7f3');
   ds.setProperty('--pc',cfg.panel||'#ffffff');ds.setProperty('--pa',Math.max(cfg.pa==null?25:cfg.pa,15)+'%');}
