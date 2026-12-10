@@ -51,7 +51,7 @@ button,input{font:inherit;color:inherit}
       <path d="M100 52 C 88 40, 70 42, 60 50 C 76 52, 86 58, 92 64 C 80 66, 70 74, 66 84 C 82 76, 94 72, 100 70 C 106 72, 118 76, 134 84 C 130 74, 120 66, 108 64 C 114 58, 124 52, 140 50 C 130 42, 112 40, 100 52 Z" fill="#2f9a5c"/>
       <path d="M100 56 C 100 44, 104 34, 112 28" stroke="#23764a" stroke-width="7" stroke-linecap="round" fill="none"/>
     </svg>
-    <h2>Chiimodoro</h2>
+    <h2 id="cvtitle">Chiimodoro</h2>
     <p id="cvsub">25 Focus · 10 Break · 5 Sets</p>
   </div>
   <span class="tap">Tap to begin</span>
@@ -140,6 +140,29 @@ body:not(.solid) .tabs button[aria-pressed=true]{background:radial-gradient(120%
 .ctl .go.running{background:var(--acc)!important;color:var(--btxt,#fff)!important;text-shadow:0 1px 2px rgba(0,0,0,.15)!important;border-color:color-mix(in srgb,var(--acc) 80%,#000)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.solid .ctl .go.running{background:var(--acc)!important}
 .ctl .go.running:active{transform:translateY(3px) scale(.94)!important}
+/* Continuous ON = filled color, pressed in */
+.loop[aria-pressed=true],.loop[aria-pressed=true]:hover{background:var(--acc)!important;color:var(--btxt,#fff)!important;border-color:color-mix(in srgb,var(--acc) 80%,#000)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;text-shadow:0 1px 2px rgba(0,0,0,.15);
+  transform:translateY(1px) scale(.98)!important;filter:none!important;box-shadow:inset 0 3px 10px color-mix(in srgb,var(--acc) 40%,rgba(20,10,30,.45)),inset 0 1px 2px rgba(0,0,0,.15),0 2px 6px -3px rgba(20,20,60,.3)!important}
+.loop[aria-pressed=true]::before{opacity:.3!important}.loop[aria-pressed=true]::after{opacity:.15!important}
+.loop{transition:background .25s,color .25s,transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .3s}
+/* Continuous: thin-line slider inside a glass pill */
+.sl{display:inline-flex;align-items:center;gap:9px;padding:10px 20px;min-height:44px;border-radius:999px;cursor:pointer;font-size:14px;font-weight:600}
+.sll{white-space:nowrap;margin-right:4px}
+.lo,.hi{font-size:12px;font-weight:600;letter-spacing:.02em;color:color-mix(in srgb,var(--ink) 38%,transparent);transition:color .3s}
+.sl[aria-checked=false] .lo{color:var(--ink)}
+.sl[aria-checked=true] .hi{color:color-mix(in srgb,var(--acc) 70%,var(--ink))}.slr{white-space:nowrap;font-weight:500;color:var(--mute);min-width:0;transition:color .3s}
+.sl[aria-checked=true] .slr{color:color-mix(in srgb,var(--acc) 70%,var(--ink));font-weight:600}
+.ln{position:relative;flex:none;width:64px;height:18px}
+.ln::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;border-radius:2px;background:color-mix(in srgb,var(--ink) 28%,transparent)}
+.lf{position:absolute;left:0;top:50%;height:2px;margin-top:-1px;width:0;border-radius:2px;background:var(--acc);transition:width .4s cubic-bezier(.34,1.3,.64,1)}
+.kn{position:absolute;left:0;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;
+  background:radial-gradient(120% 90% at 50% 10%,#fff,rgba(255,255,255,.88) 60%,rgba(232,232,242,.95));border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);
+  box-shadow:0 2px 6px rgba(20,20,40,.25),inset 0 1px 0 #fff;transition:transform .42s cubic-bezier(.34,1.56,.64,1),border-color .3s,box-shadow .3s}
+.sl[aria-checked=true] .lf{width:100%}
+.sl[aria-checked=true] .kn{transform:translateX(48px);border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent),0 2px 6px rgba(20,20,40,.25),inset 0 1px 0 #fff}
+.sl:hover .kn{transform:scale(1.12)}.sl[aria-checked=true]:hover .kn{transform:translateX(48px) scale(1.12)}
+.sl:active .kn{transform:scale(.9)}.sl[aria-checked=true]:active .kn{transform:translateX(48px) scale(.9)}
+@media (max-width:600px){.sl{gap:10px;padding:8px 16px;font-size:13px}.ln{width:52px}.sl[aria-checked=true] .kn,.sl[aria-checked=true]:hover .kn{transform:translateX(36px)}}
 .hint{text-align:center;color:var(--mute);font-size:13px;margin-top:12px}
 </style>
 <style>
@@ -154,13 +177,19 @@ body.solid .ctl .go.running{background:var(--acc)!important}
 .buddy.idle .nod{animation:nod 1.8s ease-in-out infinite}
 @keyframes squish{0%,100%{transform:scale(1,1) rotate(0)}12%{transform:scale(1.1,.88) rotate(-2deg)}26%{transform:scale(.92,1.09) rotate(2.5deg)}40%{transform:scale(1.05,.95) rotate(-1.5deg)}54%{transform:scale(.98,1.03) rotate(1deg)}68%{transform:scale(1.01,.99)}}
 @keyframes nod{0%,100%{transform:rotate(0)}30%{transform:rotate(24deg) translateY(4px)}42%{transform:rotate(18deg) translateY(4px)}50%{transform:rotate(26deg) translateY(5px)}68%{transform:rotate(0)}}
-.zzh{position:absolute;right:calc(var(--mr,12%) - 6px);top:calc(var(--mt,14%) - 13px);font:800 16px var(--f);color:var(--ink);opacity:0;transition:opacity .4s;text-shadow:0 0 4px var(--bg)}
+.zzh{position:absolute;right:calc(var(--mr,12%) - 6px);top:calc(var(--mt,14%) - 13px);font:800 16px var(--f);color:var(--mark,var(--ink));opacity:0;transition:opacity .4s;-webkit-text-stroke:3px #fff;paint-order:stroke fill}
 .zzh small{font-size:11px;margin-left:1px;position:relative;top:-8px}
 .buddy.idle .zzh,.buddy[data-m=long] .zzh{opacity:1;animation:zfloat 2s ease-in-out infinite}
 @keyframes zfloat{0%,100%{translate:0 0;opacity:.6}50%{translate:5px -8px;opacity:1}}
-.mood{position:absolute;right:calc(var(--mr,12%) - 2px);top:calc(var(--mt,14%) - 12px);font:800 15px var(--f);color:var(--acc);opacity:0;transition:opacity .3s;text-shadow:0 0 4px var(--bg)}
+.mood{position:absolute;right:calc(var(--mr,12%) - 2px);top:calc(var(--mt,14%) - 12px);font:900 17px var(--f);color:var(--mark,color-mix(in srgb,var(--acc) 75%,#000));opacity:0;transition:opacity .3s;-webkit-text-stroke:3px #fff;paint-order:stroke fill}
 .buddy.custom.solo[data-m=focus] .mood,.buddy.custom.solo[data-m=short] .mood{opacity:1}
 .buddy.idle .mood{opacity:0!important}
+.mood[data-m=focus]{top:calc(var(--mt,14%) - 22px);right:calc(var(--mr,12%) - 10px)}
+.buddy .mood svg.bulb{display:block!important;width:24px!important;height:27px!important;overflow:visible;transform:none}
+.mood .bulb{filter:drop-shadow(0 0 5px rgba(255,205,50,.95)) drop-shadow(0 0 12px rgba(255,215,80,.55));animation:glow 2.4s ease-in-out infinite}
+.mood .rays{animation:rays 1.2s ease-in-out infinite;transform-origin:14px 14px}
+@keyframes glow{50%{filter:drop-shadow(0 0 7px rgba(255,205,50,1)) drop-shadow(0 0 16px rgba(255,215,80,.75))}}
+@keyframes rays{50%{opacity:.45;transform:scale(.92)}}
 .buddy .bimg{display:none;width:100%;height:100%;object-fit:contain;transform-origin:50% 90%;filter:drop-shadow(0 4px 4px rgba(0,0,0,.18))}
 .buddy.custom svg{display:none}.buddy.custom .bimg{display:block}
 .buddy.custom.big{width:84px;height:84px}
@@ -211,7 +240,7 @@ body.solid .ctl .go.running{background:var(--acc)!important}
 <button class="celeb" id="big" aria-live="polite" tabindex="-1"><span class="em">🥳</span><h3 id="bigt">All sets done!</h3><p id="bigp">Long break time</p><p style="font-size:13px">Tap to close</p></button>
 <div class="bgl" id="bgl" aria-hidden="true"></div>
 <main>
-  <h1><button id="back" title="Back to cover">Chiimodoro Timer</button></h1>
+  <h1><button id="back" title="Back to cover"><span id="ttl">Chiimodoro Timer</span></button></h1>
   <div class="tabs" role="group" aria-label="Mode">
     <button data-k="focus">Focus</button><button data-k="short">Short Break</button><button data-k="long">Long Break</button>
   </div>
@@ -225,7 +254,7 @@ body.solid .ctl .go.running{background:var(--acc)!important}
     <button id="go" class="go">Start</button>
     <button id="skip" title="Skip (S)" aria-label="Skip to next session"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M4 6.2v11.6c0 .8.9 1.3 1.6.8l7.6-5.8a1 1 0 0 0 0-1.6L5.6 5.4C4.9 4.9 4 5.4 4 6.2z"/><rect x="15.5" y="5" width="3.2" height="14" rx="1.2"/></svg></button>
   </div>
-  <div style="text-align:center;margin-top:16px"><button id="loop" class="loop"></button></div>
+  <div style="text-align:center;margin-top:16px"><button id="loop" class="loop sl" role="switch" aria-checked="true"><span class="sll">Continuous</span><span class="lo">off</span><span class="ln" aria-hidden="true"><i class="lf"></i><i class="kn"></i></span><span class="hi">on</span><span id="swsub" hidden></span></button></div>
   <p class="hint">Space start / pause · R reset · S skip</p>
 </main>
 
@@ -297,6 +326,7 @@ summary{cursor:pointer;font-weight:600;padding:14px 0;min-height:44px}
 .pal header b{font-size:15px}.pal header span{font-size:12px;color:var(--mute);flex:1}
 .pal .x{border:0;background:none;font-size:22px;line-height:1;cursor:pointer;width:40px;height:40px;color:var(--ink)}
 .pal .body{display:grid;gap:10px}
+.tin{display:grid;gap:4px;font-size:13px;color:var(--mute)}.tin input{font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:100%}
 @media (max-width:600px){
   .pal{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:44svh;transform:none!important}
   .pal header{cursor:default}.pal header span{display:none}
@@ -304,16 +334,19 @@ summary{cursor:pointer;font-weight:600;padding:14px 0;min-height:44px}
   .palbtn{left:10px;bottom:10px}
 }
 </style>
-<button class="palbtn" id="palbtn" type="button">Colors</button>
+<button class="palbtn" id="palbtn" type="button">Customize</button>
 <aside class="pal" id="pal" aria-label="Color palette">
-  <header id="palh"><b>Colors</b><span></span><button class="x" id="palx" aria-label="Close palette">×</button></header>
+  <header id="palh"><b>Customize</b><span></span><button class="x" id="palx" aria-label="Close palette">×</button></header>
   <div class="body">
+<label class="tin">Timer title<input id="t_title" maxlength="40" placeholder="Chiimodoro Timer"></label>
+<label class="tin">Cover title<input id="t_cover" maxlength="24" placeholder="Chiimodoro"></label>
 <div class="crow"><span class="nm">Timer numbers</span><input type="color" id="c_digit" aria-label="Timer numbers color"><button class="ib rm" data-cr="digit">Reset</button></div>
 <div class="crow"><span class="nm">Timer ring</span><input type="color" id="c_ring" aria-label="Timer ring color"><button class="ib rm" data-cr="ring">Reset</button></div>
 <div class="crow"><span class="nm">Buttons &amp; highlights</span><input type="color" id="c_acc" aria-label="Button color"><button class="ib rm" data-cr="acc">Reset</button></div>
 <div class="crow"><span class="nm">Button text</span><input type="color" id="c_btxt" aria-label="Button text color"><button class="ib rm" data-cr="btxt">Reset</button></div>
 <div class="crow"><span class="nm">Small round buttons</span><input type="color" id="c_sbtn" aria-label="Small button color"><button class="ib rm" data-cr="sbtn">Reset</button></div>
 <div class="crow"><span class="nm">All text</span><input type="color" id="c_text" aria-label="All text color"><button class="ib rm" data-cr="text">Reset</button></div>
+<div class="crow"><span class="nm">Buddy marks (♪ zz)</span><input type="color" id="c_mark" aria-label="Buddy marks color"><button class="ib rm" data-cr="mark">Reset</button></div>
 <div class="crow"><span class="nm">Panel behind timer</span><input type="color" id="c_panel" aria-label="Panel color"><button class="ib rm" data-cr="panel">Reset</button></div>
 <div class="dimr">Panel style<div class="irow" style="gap:6px"><button class="ib" type="button" data-pa="0">Clear</button><button class="ib" type="button" data-pa="25">Glass</button><button class="ib" type="button" data-pa="90">Solid</button></div></div>
 <label class="dimr">Panel opacity<input type="range" id="s_pa" min="0" max="100" step="5"></label>
@@ -354,7 +387,7 @@ summary{cursor:pointer;font-weight:600;padding:14px 0;min-height:44px}
         <div class="irow"><span class="thumb" id="t_buddy_long" style="background-size:contain"></span><span class="nm">Long break face</span>
           <label class="ib">Upload<input type="file" accept="image/*" data-k="buddy_long"></label><button class="ib rm" data-rm="buddy_long">Remove</button></div>
         <label class="chk" style="font-size:14px!important"><input type="checkbox" id="s_big"> Larger buddy</label>
-        <button class="ib" id="openPal" type="button" style="justify-self:start">Open color palette</button>
+        <button class="ib" id="openPal" type="button" style="justify-self:start">Open customize panel</button>
         <p class="ierr" id="ierr"></p>
         <h3>Celebrations</h3>
         <p class="hint" style="text-align:left;margin:0">Set 3 ends: clapping + confetti. Final set ends: big celebration.</p>
@@ -384,13 +417,12 @@ const cover=$('cover');let coverOn=true;
 function draw(){
   $('time').textContent=fmt(left);
   pr.style.strokeDashoffset=C*(1-left/total);
-  document.title=(tick?fmt(left)+' · ':'')+LBL[mode];
+  document.title=tick?fmt(left)+' · '+LBL[mode]:(cfg.title||'Chiimodoro Timer');
   $('go').textContent=tick?'Pause':(left<total?'Resume':'Start');$('go').classList.toggle('running',!!tick);$('go').setAttribute('aria-pressed',!!tick);
   $('sub').textContent=SUB[mode];
   $('dots').innerHTML=Array.from({length:cfg.every},(_,i)=>'<i class="'+(i<count?'on':'')+'"></i>').join('');
   document.body.dataset.m=mode;
-  $('loop').setAttribute('aria-pressed',cfg.auto);
-  const nar=innerWidth<600;$('loop').textContent=cfg.auto?(nar?'Continuous · on':'Continuous mode on — runs nonstop'):(nar?'Continuous · off':'Continuous mode off — pauses after each session');
+  $('loop').setAttribute('aria-checked',cfg.auto);$('swsub').textContent=cfg.auto?(innerWidth<600?'on':'on — runs nonstop'):(innerWidth<600?'off':'off — pauses each session');
   $('cyc').textContent=mode==='long'?'Long break':`Set ${Math.min(count+(mode==='focus'?1:0),cfg.every)} of ${cfg.every}`;
   $('cvsub').textContent=`${cfg.focus} Focus · ${cfg.short} Break · ${cfg.every} Sets`;
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===mode));
@@ -460,8 +492,9 @@ function fitMarks(){const im=$('bimg'),b=$('buddy');
     let top=N,right=0;for(let y=0;y<N;y++)for(let X=0;X<N;X++){if(d[(y*N+X)*4+3]>40){if(y<top)top=y;if(X>right)right=X}}
     if(top===N)return;b.style.setProperty('--mt',top+'%');b.style.setProperty('--mr',(N-1-right)+'%')}catch(e){}}
 $('bimg').addEventListener('load',fitMarks);
+const BULB='<svg class="bulb" viewBox="0 0 28 32" width="24" height="27" aria-hidden="true"><g class="rays" stroke="#ffb703" stroke-width="2.2" stroke-linecap="round"><path d="M14 1.6v3M4.6 5.4l2 2M23.4 5.4l-2 2M1.6 14h3M26.4 14h-3"/></g><path d="M14 7.5a7 7 0 0 0-4.1 12.7c.7.5 1.1 1.3 1.1 2.1v.9h6v-.9c0-.8.4-1.6 1.1-2.1A7 7 0 0 0 14 7.5z" fill="#ffd84d" stroke="#fff" stroke-width="2.6" paint-order="stroke"/><path d="M10.6 11.6a4 4 0 0 1 3-1.9" stroke="#fff" stroke-width="1.8" stroke-linecap="round" fill="none" opacity=".9"/><path d="M12 17.5l2-2.2 2 2.2M14 15.3v7" stroke="#e08a00" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="10.6" y="23.6" width="6.8" height="4.4" rx="1.4" fill="#a3acb7" stroke="#fff" stroke-width="1.6" paint-order="stroke"/><path d="M11.4 25.8h5.2" stroke="#7d8692" stroke-width="1"/></svg>';
 function buddySrc(){const u=BIMG[mode]||BIMG.focus||BIMG.short||BIMG.long;if(u!==bShown){bShown=u;if(u)$('bimg').src=u;else $('bimg').removeAttribute('src')}
-  $('mood').textContent=mode==='focus'?'!':mode==='short'?'♪':'';}
+  const md=$('mood');if(md.dataset.m!==mode){md.dataset.m=mode;md.innerHTML=mode==='focus'?BULB:mode==='short'?'♪':''}}
 function applyImgs(){
   let c='',b='',bm='',u='',us='',ul='';try{const g=k=>localStorage.getItem(IMG[k])||'';c=g('cover');b=g('bg');bm=g('bg_m');u=g('buddy');us=g('buddy_short');ul=g('buddy_long')}catch(e){}
   BIMG.focus=u;BIMG.short=us;BIMG.long=ul;const any=u||us||ul;
@@ -491,7 +524,7 @@ if(cfg.dim==null)cfg.dim=35;$('s_dim').value=cfg.dim;document.body.style.setProp
 $('s_dim').oninput=e=>{cfg.dim=+e.target.value;document.body.style.setProperty('--dim',cfg.dim/100);store.set('pomo.cfg.v2',cfg)};
 applyImgs();
 // colors
-const CDEF={ring:'#e2412b',digit:'#1d1715',panel:'#ffffff',text:'#1d1715',acc:'#e2412b',btxt:'#ffffff',sbtn:'#ffffff'};
+const CDEF={ring:'#e2412b',digit:'#1d1715',panel:'#ffffff',text:'#1d1715',acc:'#e2412b',btxt:'#ffffff',sbtn:'#ffffff',mark:'#b0301f'};
 const CK=Object.keys(CDEF);
 function hexA(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`}
 function applyColors(){const st=document.body.style;
@@ -499,6 +532,7 @@ function applyColors(){const st=document.body.style;
   cfg.digit?st.setProperty('--digit',cfg.digit):st.removeProperty('--digit');
   cfg.acc?(st.setProperty('--acc',cfg.acc),st.setProperty('--accs',hexA(cfg.acc,.18))):(st.removeProperty('--acc'),st.removeProperty('--accs'));
   cfg.btxt?st.setProperty('--btxt',cfg.btxt):st.removeProperty('--btxt');
+  cfg.mark?st.setProperty('--mark',cfg.mark):st.removeProperty('--mark');
   cfg.sbtn?st.setProperty('--sbtn',cfg.sbtn):st.removeProperty('--sbtn');
   cfg.text?(st.setProperty('--ink',cfg.text),st.setProperty('--mute',hexA(cfg.text,.62))):(st.removeProperty('--ink'),st.removeProperty('--mute'));
   cfg.panel?st.setProperty('--panel',cfg.panel):st.removeProperty('--panel');
@@ -512,9 +546,15 @@ CK.forEach(k=>{const f=e=>{cfg[k]=e.target.value;store.set('pomo.cfg.v2',cfg);ap
 document.querySelectorAll('[data-cr]').forEach(b=>b.onclick=()=>{cfg[b.dataset.cr]=null;store.set('pomo.cfg.v2',cfg);applyColors()});
 $('s_pa').oninput=e=>{cfg.pa=+e.target.value;store.set('pomo.cfg.v2',cfg);applyColors()};
 applyColors();
+// editable titles
+function applyTitles(){$('ttl').textContent=cfg.title||'Chiimodoro Timer';$('cvtitle').textContent=cfg.ctitle||'Chiimodoro';draw()}
+$('t_title').value=cfg.title||'';$('t_cover').value=cfg.ctitle||'';
+$('t_title').oninput=e=>{cfg.title=e.target.value.trim();store.set('pomo.cfg.v2',cfg);applyTitles()};
+$('t_cover').oninput=e=>{cfg.ctitle=e.target.value.trim();store.set('pomo.cfg.v2',cfg);applyTitles()};
+applyTitles();
 // floating palette
 const pal=$('pal');
-function palOpen(o){pal.classList.toggle('open',o);document.body.classList.toggle('palopen',o);$('palbtn').textContent=o?'Close colors':'Colors';if(o)window.scrollTo({top:0,behavior:'smooth'})}
+function palOpen(o){pal.classList.toggle('open',o);document.body.classList.toggle('palopen',o);$('palbtn').textContent=o?'Close':'Customize';if(o)window.scrollTo({top:0,behavior:'smooth'})}
 $('palbtn').onclick=()=>palOpen(!pal.classList.contains('open'));$('palx').onclick=()=>palOpen(false);$('openPal').onclick=()=>palOpen(true);
 {let sx,sy,ox=0,oy=0,drag=false;
  $('palh').addEventListener('pointerdown',e=>{if(e.target.closest('button')||innerWidth<=600)return;drag=true;sx=e.clientX-ox;sy=e.clientY-oy;$('palh').setPointerCapture(e.pointerId)});
